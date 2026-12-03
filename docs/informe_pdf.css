@@ -1,0 +1,14 @@
+@page { size: A4; margin: 20mm 17mm; @bottom-center { content: "Borrador · Equipo 2 · Página " counter(page) " de " counter(pages); font-size: 9pt; color: #666; } }
+body { font-family: 'DejaVu Sans', sans-serif; font-size: 10pt; line-height: 1.4; color: #202a35; }
+h1 { font-size: 18pt; color: #17334d; break-before: page; }
+h1:first-of-type { break-before: auto; }
+h2 { font-size: 14pt; color: #17334d; }
+h3 { font-size: 11pt; }
+h1,h2,h3,h4 { break-after: avoid; }
+table { border-collapse: collapse; width: 100%; font-size: 8pt; margin: 12pt 0; table-layout: auto; }
+th,td { border: 1px solid #c4ccd4; padding: 5px; overflow-wrap: anywhere; }
+th { background: #edf2f6; }
+tr { break-inside: avoid; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f2f4f6; padding: 10px; font-size: 8pt; }
+blockquote { border-left: 3px solid #9aaebc; padding-left: 12px; }
+a { color: #234d70; }

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auditor Agente - Interstellar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+<body class="bg-[#0D1B1E] text-[#D1D5DB]">
+    <div class="container mx-auto p-6">
+        <h1 class="text-3xl font-bold mb-6 text-[#8B3A24]">Auditor Algorítmico</h1>
+
+        <div class="grid grid-cols-2 gap-6">
+            <div class="bg-[#1F3537] p-4 rounded-lg">
+                <h2 class="text-xl mb-4">Control</h2>
+                <button hx-post="/api/audit?target=hash" hx-target="#results" class="bg-[#8B3A24] hover:bg-[#432616] p-2 rounded">Start Hash Audit</button>
+            </div>
+            <div id="logs" class="bg-[#1F3537] p-4 rounded-lg h-64 overflow-y-auto">
+                <h2 class="text-xl mb-4">Logs</h2>
+                <!-- Logs will be streamed here -->
+            </div>
+        </div>
+
+        <div id="results" class="mt-6 bg-[#1F3537] p-4 rounded-lg">
+            <h2 class="text-xl mb-4">Resultados</h2>
+            <div id="mermaid" class="mermaid"></div>
+        </div>
+    </div>
+
+    <script>
+        // Mermaid initialization
+        mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+
+        // WebSocket for logs
+        const ws = new WebSocket("ws://" + window.location.host + "/api/logs/ws");
+        ws.onmessage = (event) => {
+            const log = JSON.parse(event.data);
+            const logsDiv = document.getElementById('logs');
+            logsDiv.innerHTML += `<p class="text-[#5E6E6F]">${log.timestamp}: ${log.event_type}</p>`;
+        };
+    </script>
+</body>
+</html>
