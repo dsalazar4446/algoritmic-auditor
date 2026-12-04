@@ -50,6 +50,14 @@ class WorkingMemory:
             "scratchpad_keys": list(self.scratchpad.keys())
         }
 
+    def set_hypothesis_pool(self, hypotheses) -> None:
+        """Store remaining hypotheses for future iterations."""
+        self.scratchpad['hypothesis_pool'] = hypotheses
+
+    def get_hypothesis_pool(self):
+        """Retrieve stored hypotheses for future iterations."""
+        return self.scratchpad.get('hypothesis_pool', [])
+
     def reset(self) -> None:
         """Limpia el estado de trabajo para una nueva sesión."""
         self.current_iteration = 0

@@ -3,29 +3,175 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Auditor Agente - Interstellar</title>
+    <title>Auditor Algorítmico Híbrido - Grupo 2</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
     <script src="https://unpkg.com/htmx.org@1.9.10"></script>
 </head>
-<body class="bg-[#0D1B1E] text-[#D1D5DB]">
+<body class="bg-[#0D1B1E] text-[#D1D5DB] min-h-screen">
     <div class="container mx-auto p-6">
-        <h1 class="text-3xl font-bold mb-6 text-[#8B3A24]">Auditor Algorítmico</h1>
+        <header class="mb-8">
+            <h1 class="text-3xl font-bold mb-2 text-[#8B3A24]">Auditor Algorítmico Híbrido</h1>
+            <p class="text-[#5E6E6F]">GEE Cycle + LLM: Problem Statement → Formal Spec → Hybrid Hypotheses → Root Cause Analysis</p>
+        </header>
 
-        <div class="grid grid-cols-2 gap-6">
-            <div class="bg-[#1F3537] p-4 rounded-lg">
-                <h2 class="text-xl mb-4">Control</h2>
-                <button hx-post="/api/audit?target=hash" hx-target="#results" class="bg-[#8B3A24] hover:bg-[#432616] p-2 rounded">Start Hash Audit</button>
-            </div>
-            <div id="logs" class="bg-[#1F3537] p-4 rounded-lg h-64 overflow-y-auto">
-                <h2 class="text-xl mb-4">Logs</h2>
-                <!-- Logs will be streamed here -->
-            </div>
-        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left Panel: Controls -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Target Selection -->
+                <div class="bg-[#1F3537] p-4 rounded-lg">
+                    <h2 class="text-xl mb-4 text-[#8B3A24]">Target Algorithm</h2>
+                    <div class="space-y-2">
+                        <label class="flex items-center space-x-2 cursor-pointer">
+                            <input type="radio" name="target" value="HASH_TABLE" checked class="accent-[#8B3A24]">
+                            <span>Hash Table</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer">
+                            <input type="radio" name="target" value="BST" class="accent-[#8B3A24]">
+                            <span>Binary Search Tree (BST)</span>
+                        </label>
+                    </div>
+                </div>
 
-        <div id="results" class="mt-6 bg-[#1F3537] p-4 rounded-lg">
-            <h2 class="text-xl mb-4">Resultados</h2>
-            <div id="mermaid" class="mermaid"></div>
+                <!-- Problem Statement -->
+                <div class="bg-[#1F3537] p-4 rounded-lg">
+                    <h2 class="text-xl mb-4 text-[#8B3A24]">Problem Statement</h2>
+                    <textarea id="problem_statement" name="problem_statement" rows="6"
+                        class="w-full bg-[#0D1B1E] border border-[#374B4E] rounded p-2 text-[#D1D5DB] focus:outline-none focus:border-[#8B3A24]"
+                        placeholder="Describe the problem in natural language (optional). Example: 'Implement a session cache with TTL using a hash table. Max 10k sessions, 30 min TTL. O(1) lookup.'"></textarea>
+                </div>
+
+                <!-- Code Upload -->
+                <div class="bg-[#1F3537] p-4 rounded-lg">
+                    <h2 class="text-xl mb-4 text-[#8B3A24]">Algorithm Code (Optional)</h2>
+                    <input type="file" id="code_file" name="code_file" accept=".py,.txt"
+                        class="w-full bg-[#0D1B1E] border border-[#374B4E] rounded p-2 text-[#D1D5DB]">
+                    <p class="text-xs text-[#5E6E6F] mt-1">Upload your algorithm implementation for analysis</p>
+                </div>
+
+                <!-- LLM Provider & Model -->
+                <div class="bg-[#1F3537] p-4 rounded-lg">
+                    <h2 class="text-xl mb-4 text-[#8B3A24]">LLM Configuration</h2>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm mb-1">Provider</label>
+                            <select id="provider" name="provider"
+                                class="w-full bg-[#0D1B1E] border border-[#374B4E] rounded p-2 text-[#D1D5DB] focus:outline-none focus:border-[#8B3A24]">
+                                <option value="auto">Auto (Best Available)</option>
+                                <option value="ollama">Ollama (Local)</option>
+                                <option value="omniroute">OmniRoute (Cloud)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm mb-1">Model (Optional)</label>
+                            <input type="text" id="model" name="model" placeholder="e.g., qwen2.5-coder:14b"
+                                class="w-full bg-[#0D1B1E] border border-[#374B4E] rounded p-2 text-[#D1D5DB] focus:outline-none focus:border-[#8B3A24]">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Run Button -->
+                <div class="bg-[#1F3537] p-4 rounded-lg">
+                    <button id="run_audit" onclick="runEnhancedAudit()"
+                        class="w-full bg-[#8B3A24] hover:bg-[#A0462E] p-3 rounded font-semibold text-lg transition-colors">
+                        Run Enhanced Audit
+                    </button>
+                    <button id="run_classic" onclick="runClassicAudit()"
+                        class="w-full bg-[#374B4E] hover:bg-[#4A6064] p-3 rounded font-semibold text-lg transition-colors mt-2">
+                        Run Classic Audit (Deterministic Only)
+                    </button>
+                </div>
+
+                <!-- Logs -->
+                <div class="bg-[#1F3537] p-4 rounded-lg h-64 overflow-y-auto">
+                    <h2 class="text-xl mb-4 text-[#8B3A24]">Live Logs</h2>
+                    <div id="logs" class="text-sm font-mono text-[#5E6E6F] space-y-1">
+                        <p>Waiting for audit to start...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Results -->
+            <div class="lg:col-span-2 space-y-6" id="results">
+                <!-- Status -->
+                <div id="status" class="bg-[#1F3537] p-4 rounded-lg hidden">
+                    <div class="flex items-center justify-between">
+                        <span id="status_text" class="text-lg">Audit completed</span>
+                        <span id="status_badge" class="px-2 py-1 rounded text-sm"></span>
+                    </div>
+                    <div class="mt-2 text-sm text-[#5E6E6F]">
+                        Session: <span id="session_id" class="font-mono"></span>
+                        | Iterations: <span id="iterations"></span>
+                        | Hypotheses: <span id="hypotheses"></span>
+                    </div>
+                </div>
+
+                <!-- Formal Specification -->
+                <div id="formal_spec_section" class="bg-[#1F3537] p-4 rounded-lg hidden">
+                    <h2 class="text-xl mb-4 text-[#8B3A24] flex items-center">
+                        Formal Specification
+                        <span id="spec_badge" class="ml-2 px-2 py-0.5 text-xs bg-[#374B4E] rounded"></span>
+                    </h2>
+                    <div id="formal_spec" class="text-sm space-y-2"></div>
+                </div>
+
+                <!-- Detection Matrix -->
+                <div id="matrix_section" class="bg-[#1F3537] p-4 rounded-lg hidden">
+                    <h2 class="text-xl mb-4 text-[#8B3A24]">Detection Matrix</h2>
+                    <div class="grid grid-cols-4 gap-4 text-center">
+                        <div class="bg-[#0D1B1E] p-4 rounded">
+                            <div id="vp" class="text-3xl font-bold text-green-400">0</div>
+                            <div class="text-xs text-[#5E6E6F]">True Positives (VP)</div>
+                        </div>
+                        <div class="bg-[#0D1B1E] p-4 rounded">
+                            <div id="fp" class="text-3xl font-bold text-red-400">0</div>
+                            <div class="text-xs text-[#5E6E6F]">False Positives (FP)</div>
+                        </div>
+                        <div class="bg-[#0D1B1E] p-4 rounded">
+                            <div id="fn" class="text-3xl font-bold text-yellow-400">0</div>
+                            <div class="text-xs text-[#5E6E6F]">False Negatives (FN)</div>
+                        </div>
+                        <div class="bg-[#0D1B1E] p-4 rounded">
+                            <div id="vn" class="text-3xl font-bold text-blue-400">0</div>
+                            <div class="text-xs text-[#5E6E6F]">True Negatives (VN)</div>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-sm">
+                        Precision: <span id="precision" class="font-bold"></span>%
+                        | Recall: <span id="recall" class="font-bold"></span>%
+                    </div>
+                </div>
+
+                <!-- Hypotheses Summary -->
+                <div id="hypotheses_section" class="bg-[#1F3537] p-4 rounded-lg hidden">
+                    <h2 class="text-xl mb-4 text-[#8B3A24]">Hypotheses Generated</h2>
+                    <div id="hypotheses_list" class="space-y-2"></div>
+                </div>
+
+                <!-- Findings -->
+                <div id="findings_section" class="bg-[#1F3537] p-4 rounded-lg hidden">
+                    <h2 class="text-xl mb-4 text-[#8B3A24]">Findings</h2>
+                    <div id="findings_list" class="space-y-4"></div>
+                </div>
+
+                <!-- Root Cause Analyses -->
+                <div id="root_cause_section" class="bg-[#1F3537] p-4 rounded-lg hidden">
+                    <h2 class="text-xl mb-4 text-[#8B3A24]">Root Cause Analysis (LLM)</h2>
+                    <div id="root_cause_list" class="space-y-4"></div>
+                </div>
+
+                <!-- Summary -->
+                <div id="summary_section" class="bg-[#1F3537] p-4 rounded-lg hidden">
+                    <h2 class="text-xl mb-4 text-[#8B3A24]">Executive Summary</h2>
+                    <p id="summary_text" class="text-[#D1D5DB]"></p>
+                </div>
+
+                <!-- Mermaid Diagram -->
+                <div id="mermaid_section" class="bg-[#1F3537] p-4 rounded-lg hidden">
+                    <h2 class="text-xl mb-4 text-[#8B3A24]">Algorithm Structure</h2>
+                    <div id="mermaid" class="mermaid"></div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -38,8 +184,273 @@
         ws.onmessage = (event) => {
             const log = JSON.parse(event.data);
             const logsDiv = document.getElementById('logs');
-            logsDiv.innerHTML += `<p class="text-[#5E6E6F]">${log.timestamp}: ${log.event_type}</p>`;
+            const time = new Date(log.timestamp).toLocaleTimeString();
+            logsDiv.innerHTML += `<p class="text-[#5E6E6F]">[${time}] ${log.event_type}: ${log.details ? JSON.stringify(log.details).substring(0, 80) : ''}</p>`;
+            logsDiv.scrollTop = logsDiv.scrollHeight;
         };
+
+        async function runEnhancedAudit() {
+            const target = document.querySelector('input[name="target"]:checked').value;
+            const problem = document.getElementById('problem_statement').value;
+            const provider = document.getElementById('provider').value;
+            const model = document.getElementById('model').value;
+            const codeFile = document.getElementById('code_file').files[0];
+
+            const formData = new FormData();
+            formData.append('target', target);
+            formData.append('problem_statement', problem);
+            formData.append('provider', provider);
+            formData.append('model', model);
+            if (codeFile) {
+                formData.append('code_file', codeFile);
+            }
+
+            // Show loading state
+            const btn = document.getElementById('run_audit');
+            btn.disabled = true;
+            btn.textContent = 'Running Enhanced Audit...';
+            btn.classList.add('opacity-50');
+
+            // Clear previous results
+            hideAllSections();
+            document.getElementById('logs').innerHTML = '<p class="text-[#5E6E6F]">Starting enhanced audit...</p>';
+
+            try {
+                const response = await fetch('/api/audit/enhanced', {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Audit failed');
+                }
+
+                const result = await response.json();
+                displayEnhancedResults(result);
+
+            } catch (error) {
+                document.getElementById('logs').innerHTML += `<p class="text-red-400">Error: ${error.message}</p>`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Run Enhanced Audit';
+                btn.classList.remove('opacity-50');
+            }
+        }
+
+        async function runClassicAudit() {
+            const target = document.querySelector('input[name="target"]:checked').value;
+
+            const btn = document.getElementById('run_classic');
+            btn.disabled = true;
+            btn.textContent = 'Running Classic Audit...';
+            btn.classList.add('opacity-50');
+
+            hideAllSections();
+            document.getElementById('logs').innerHTML = '<p class="text-[#5E6E6F]">Starting classic audit...</p>';
+
+            try {
+                const response = await fetch('/api/audit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `target=${target}`,
+                });
+
+                const html = await response.text();
+                document.getElementById('results').innerHTML = html;
+                // Re-initialize mermaid
+                mermaid.init(undefined, document.querySelectorAll('.mermaid'));
+
+            } catch (error) {
+                document.getElementById('logs').innerHTML += `<p class="text-red-400">Error: ${error.message}</p>`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Run Classic Audit (Deterministic Only)';
+                btn.classList.remove('opacity-50');
+            }
+        }
+
+        function hideAllSections() {
+            const sections = ['status', 'formal_spec_section', 'matrix_section', 'hypotheses_section',
+                            'findings_section', 'root_cause_section', 'summary_section', 'mermaid_section'];
+            sections.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+        }
+
+        function displayEnhancedResults(result) {
+            const base = result.base_report;
+
+            // Status
+            document.getElementById('status').classList.remove('hidden');
+            document.getElementById('session_id').textContent = base.session_id;
+            document.getElementById('iterations').textContent = base.iterations_count;
+            document.getElementById('hypotheses').textContent = base.total_hypotheses;
+            document.getElementById('status_text').textContent = base.findings.length > 0 ? 'Audit Completed - Issues Found' : 'Audit Passed';
+            document.getElementById('status_badge').textContent = base.findings.length > 0 ? 'RECHAZADO' : 'ACEPTADO';
+            document.getElementById('status_badge').className = 'px-2 py-1 rounded text-sm ' +
+                (base.findings.length > 0 ? 'bg-red-500' : 'bg-green-500');
+
+            // Detection Matrix
+            document.getElementById('matrix_section').classList.remove('hidden');
+            const m = base.detection_matrix;
+            document.getElementById('vp').textContent = m.true_positives;
+            document.getElementById('fp').textContent = m.false_positives;
+            document.getElementById('fn').textContent = m.false_negatives;
+            document.getElementById('vn').textContent = m.true_negatives;
+
+            const precision = (m.true_positives + m.false_positives) > 0
+                ? (m.true_positives / (m.true_positives + m.false_positives) * 100).toFixed(1)
+                : 0;
+            const recall = (m.true_positives + m.false_negatives) > 0
+                ? (m.true_positives / (m.true_positives + m.false_negatives) * 100).toFixed(1)
+                : 0;
+            document.getElementById('precision').textContent = precision;
+            document.getElementById('recall').textContent = recall;
+
+            // Formal Spec
+            if (result.formal_spec) {
+                document.getElementById('formal_spec_section').classList.remove('hidden');
+                const spec = result.formal_spec;
+                document.getElementById('spec_badge').textContent = spec.algorithm_type;
+
+                let html = `<div class="space-y-2">`;
+                html += `<p><strong>Algorithm:</strong> ${spec.algorithm_type}</p>`;
+                html += `<p><strong>Problem:</strong> ${spec.problem_statement.substring(0, 200)}${spec.problem_statement.length > 200 ? '...' : ''}</p>`;
+
+                if (spec.invariants && spec.invariants.length > 0) {
+                    html += `<div class="mt-2"><strong>Invariants:</strong><ul class="list-disc list-inside ml-4 space-y-1">`;
+                    spec.invariants.forEach(inv => {
+                        html += `<li><code>${inv.name}</code>: ${inv.formal_expression} <span class="text-[#5E6E6F]">(${inv.description})</span></li>`;
+                    });
+                    html += `</ul></div>`;
+                }
+
+                if (spec.constraints && spec.constraints.length > 0) {
+                    html += `<div class="mt-2"><strong>Constraints:</strong><ul class="list-disc list-inside ml-4 space-y-1">`;
+                    spec.constraints.forEach(c => {
+                        html += `<li><code>${c.name}</code> (${c.type}): ${c.formal_expression}</li>`;
+                    });
+                    html += `</ul></div>`;
+                }
+
+                if (spec.edge_cases && spec.edge_cases.length > 0) {
+                    html += `<div class="mt-2"><strong>Edge Cases:</strong><ul class="list-disc list-inside ml-4 space-y-1">`;
+                    spec.edge_cases.forEach(e => {
+                        html += `<li>${e.name}: ${e.description}</li>`;
+                    });
+                    html += `</ul></div>`;
+                }
+
+                html += `</div>`;
+                document.getElementById('formal_spec').innerHTML = html;
+            }
+
+            // Hypotheses
+            document.getElementById('hypotheses_section').classList.remove('hidden');
+            let hypsHtml = '';
+            if (base.findings && base.findings.length > 0) {
+                // We don't have full hypothesis list in base_report, show summary
+                hypsHtml = `<p>Total hypotheses: ${base.total_hypotheses} (${base.accepted_count} accepted, ${base.refuted_count} refuted)</p>`;
+            }
+            document.getElementById('hypotheses_list').innerHTML = hypsHtml;
+
+            // Findings
+            if (base.findings && base.findings.length > 0) {
+                document.getElementById('findings_section').classList.remove('hidden');
+                let findingsHtml = '';
+                base.findings.forEach((f, i) => {
+                    const badgeColor = f.classification === 'VP' ? 'bg-green-500' :
+                                     f.classification === 'FP' ? 'bg-red-500' :
+                                     f.classification === 'FN' ? 'bg-yellow-500' : 'bg-blue-500';
+                    findingsHtml += `
+                        <div class="bg-[#0D1B1E] p-4 rounded border-l-4 border-[#8B3A24]">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-bold">Finding ${i + 1}</span>
+                                <span class="px-2 py-0.5 text-xs rounded ${badgeColor}">${f.classification}</span>
+                            </div>
+                            <p><strong>Expected:</strong> ${f.expected_behavior}</p>
+                            <p><strong>Observed:</strong> ${f.observed_behavior}</p>
+                            ${f.counterexample ? `<p><strong>Counterexample:</strong> ${JSON.stringify(f.counterexample).substring(0, 200)}...</p>` : ''}
+                        </div>
+                    `;
+                });
+                document.getElementById('findings_list').innerHTML = findingsHtml;
+            }
+
+            // Root Cause Analyses
+            if (result.root_cause_analyses && result.root_cause_analyses.length > 0) {
+                document.getElementById('root_cause_section').classList.remove('hidden');
+                let rcaHtml = '';
+                result.root_cause_analyses.forEach((a, i) => {
+                    rcaHtml += `
+                        <div class="bg-[#0D1B1E] p-4 rounded border-l-4 border-[#8B3A24]">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-bold">Analysis for ${a.finding_id}</span>
+                                <span class="px-2 py-0.5 text-xs rounded bg-purple-500">Confidence: ${(a.fix_confidence * 100).toFixed(0)}%</span>
+                            </div>
+                            <div class="space-y-2 text-sm">
+                                <p><strong>Root Cause:</strong> ${a.root_cause}</p>
+                                <p><strong>Violated Invariant:</strong> <code>${a.violated_invariant}</code></p>
+                                <p><strong>Counterexample:</strong> ${a.counterexample_explanation}</p>
+                                <p><strong>Suggested Fix:</strong> ${a.suggested_fix}</p>
+                                <p><strong>Patterns:</strong> ${a.related_patterns.join(', ')}</p>
+                                <p><strong>Prevention:</strong> ${a.prevention_advice}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+                document.getElementById('root_cause_list').innerHTML = rcaHtml;
+            }
+
+            // Summary
+            document.getElementById('summary_section').classList.remove('hidden');
+            document.getElementById('summary_text').textContent = base.summary;
+
+            // Mermaid diagram for algorithm structure
+            document.getElementById('mermaid_section').classList.remove('hidden');
+            const spec = result.formal_spec;
+            let mermaidCode = '';
+            if (spec && spec.algorithm_type === 'HASH_TABLE') {
+                mermaidCode = `
+graph TD
+    A[Client Request] --> B[Hash Function]
+    B --> C{Bucket Index}
+    C --> D[Chaining: Linked List]
+    D --> E[Insert / Lookup / Delete]
+    E --> F{Load Factor > Threshold?}
+    F -->|Yes| G[Resize & Rehash]
+    F -->|No| H[Return Result]
+    G --> C
+    style A fill:#8B3A24,color:#fff
+    style G fill:#FF6B35,color:#fff
+                `;
+            } else if (spec && spec.algorithm_type === 'BST') {
+                mermaidCode = `
+graph TD
+    A[Client Request] --> B[Compare Key]
+    B --> C{Key < Node?}
+    C -->|Yes| D[Go Left]
+    C -->|No| E{Key > Node?}
+    E -->|Yes| F[Go Right]
+    E -->|No| G[Found / Insert Here]
+    D --> H{Left Child Exists?}
+    F --> I{Right Child Exists?}
+    H -->|Yes| B
+    H -->|No| J[Insert as Left Child]
+    I -->|Yes| B
+    I -->|No| K[Insert as Right Child]
+    style A fill:#8B3A24,color:#fff
+    style G fill:#FF6B35,color:#fff
+                `;
+            }
+            document.getElementById('mermaid').textContent = mermaidCode;
+            mermaid.init(undefined, document.getElementById('mermaid'));
+
+            // Scroll to results
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
     </script>
 </body>
 </html>
