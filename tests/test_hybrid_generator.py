@@ -247,7 +247,8 @@ async def test_llm_augmenter_no_fallback_raises(mock_config, sample_formal_spec_
 
     with patch("agent.llm.hybrid_generator.create_provider", return_value=mock_provider):
         augmenter = LLMHypothesisAugmenter(config)
-        with pytest.raises(Exception, match="LLM error"):
+        from agent.llm.errors import LLMStageError
+        with pytest.raises(LLMStageError):
             await augmenter.generate(
                 formal_spec=sample_formal_spec_hash_table,
                 code_snippet=sample_code_hash_table,

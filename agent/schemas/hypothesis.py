@@ -82,8 +82,8 @@ class AuditHypothesis(BaseModel):
     priority: int = Field(
         default=3,
         ge=1,
-        le=5,
-        description="Testing priority (1-5, 5=highest)"
+        le=10,
+        description="Testing priority (1-10, 10=highest)"
     )
 
     @property

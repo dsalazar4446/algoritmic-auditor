@@ -5,6 +5,11 @@ Extended with root cause analysis for hybrid AI-enhanced auditor.
 """
 from typing import List, Dict, Any, Optional
 from pydantic import BaseModel, Field
+from agent.schemas.hypothesis import AuditHypothesis
+from agent.schemas.formal_spec import Identifier, LLMOutputModel, OutputCode, OutputText
+from agent.schemas.run_types import AuditStepRecord, WorkerRecord, OutputLanguage, RunStatus
+from agent.schemas.coverage import CoveragePlan, CoverageResult, CaseExecutionRecord, ReproductionRecord
+from agent.schemas.audit_narrative import NarrativeResult
 
 
 class DetectionMatrix(BaseModel):
@@ -15,6 +20,13 @@ class DetectionMatrix(BaseModel):
 
 
 class AuditFinding(BaseModel):
+    finding_id: Optional[str] = None
+    case_id: Optional[str] = None
+    checker_id: Optional[str] = None
+    violation_type: Optional[str] = None
+    operation_index: Optional[int] = None
+    occurrences: List[str] = Field(default_factory=list)
+    replay: Optional[ReproductionRecord] = None
     mutant_id: Optional[str] = Field(default=None, description="Identificador del mutante evaluado")
     expected_behavior: str = Field(description="Comportamiento formal esperado")
     observed_behavior: str = Field(description="Comportamiento o violaciones observadas")
@@ -26,20 +38,33 @@ class AuditFinding(BaseModel):
         return self.model_dump()
 
 
-class RootCauseAnalysis(BaseModel):
-    """Root cause analysis for a single audit finding."""
-    finding_id: str = Field(description="Identifier of the finding this analysis belongs to")
-    root_cause: str = Field(description="Natural language explanation of the root cause")
-    violated_invariant: str = Field(description="Which formal property/invariant was violated")
-    counterexample_explanation: str = Field(description="Why this specific input triggers the bug")
-    suggested_fix: str = Field(description="Concrete code change suggestion")
+class RootCauseAnalysis(LLMOutputModel):
+    """Bounded LLM explanation; general audit report models remain unchanged."""
+    finding_id: Identifier = Field(description="Identifier of the finding this analysis belongs to")
+    root_cause: OutputText = Field(description="Natural language explanation of the root cause")
+    violated_invariant: OutputText = Field(description="Which formal property/invariant was violated")
+    counterexample_explanation: OutputText = Field(description="Why this specific input triggers the bug")
+    suggested_fix: OutputCode = Field(description="Concrete code change suggestion")
     fix_confidence: float = Field(default=0.5, ge=0.0, le=1.0, description="Confidence in the fix suggestion (0-1)")
-    related_patterns: List[str] = Field(default_factory=list, description="Known bug patterns (e.g., 'off-by-one in rotation')")
-    prevention_advice: str = Field(description="How to avoid this class of bug in future")
+    related_patterns: List[Identifier] = Field(default_factory=list, max_length=50, description="Known bug patterns (e.g., 'off-by-one in rotation')")
+    prevention_advice: OutputText = Field(description="How to avoid this class of bug in future")
 
 
 class EnhancedAuditReport(BaseModel):
     """Enhanced audit report with formal spec and root cause analyses."""
+    schema_version: str = '2'
+    run_id: Optional[str] = None
+    output_language: OutputLanguage = 'es'
+    status: RunStatus = 'completed'
+    steps: List[AuditStepRecord] = Field(default_factory=list)
+    workers: List[WorkerRecord] = Field(default_factory=list)
+    reason_code: Optional[str] = None
+    warnings: List[str] = Field(default_factory=list)
+    coverage_plan: Optional[CoveragePlan] = None
+    coverage_result: Optional[CoverageResult] = None
+    cases: List[CaseExecutionRecord] = Field(default_factory=list)
+    reproductions: List[ReproductionRecord] = Field(default_factory=list)
+    narrative: NarrativeResult = Field(default_factory=NarrativeResult)
     base_report: 'AuditReport' = Field(description="Original audit report")
     formal_spec: Optional[Any] = Field(default=None, description="Formal specification used (FormalSpec)")
     root_cause_analyses: List[RootCauseAnalysis] = Field(default_factory=list, description="Root cause analyses for findings")
@@ -49,6 +74,9 @@ class AuditReport(BaseModel):
     session_id: str = Field(description="Identificador único de la sesión de auditoría")
     algorithm: str = Field(description="Nombre del algoritmo auditado")
     iterations_count: int = Field(description="Número de iteraciones completadas en el ciclo")
+    ai_generation_succeeded: bool = False
+    ai_proposals: List['AuditHypothesis'] = Field(default_factory=list)
+    verification_scope: str = "Validación estructural determinista; las propuestas IA en lenguaje natural no se ejecutan ni certifican."
     total_hypotheses: int = Field(default=0, description="Total de hipótesis formuladas")
     accepted_count: int = Field(default=0, description="Hipótesis confirmadas como válidas")
     refuted_count: int = Field(default=0, description="Hipótesis refutadas con contraejemplo")

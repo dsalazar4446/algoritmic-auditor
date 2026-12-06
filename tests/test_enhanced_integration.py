@@ -356,43 +356,37 @@ async def test_mutation_detection_still_works(mock_config, hash_table_code):
 
 
 @pytest.mark.asyncio
-async def test_full_enhanced_audit_all_targets(mock_config, hash_table_code, bst_code):
-    """Test running full enhanced audit on all reference implementations and mutants."""
-    from audit_runner_enhanced import run_full_enhanced_audit, get_instance_factory
+async def test_full_enhanced_audit_all_targets(monkeypatch, tmp_path):
+    """Real workers and consumers over synthetic HTTP for both references and six mutants."""
+    import json
+    import httpx
+    from audit_runner_enhanced import run_full_enhanced_audit
+    from agent.llm.providers import OmniRouteProvider
 
-    mock_provider = MockProvider()
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr('agent.llm.config.ENV_FILE', tmp_path / 'missing')
+    config = LLMConfig(provider='omniroute', max_retries=0, timeout_seconds=2)
 
-    with patch("agent.llm.problem_engine.create_provider", return_value=mock_provider), \
-         patch("agent.llm.hybrid_generator.create_provider", return_value=mock_provider), \
-         patch("agent.llm.root_cause_analyzer.create_provider", return_value=mock_provider):
+    def handle(request):
+        data = json.loads(request.content)
+        payload = json.loads(data['messages'][1]['content'])['untrusted_data']
+        if 'manifest' in payload:
+            answer = dict(executive_summary='Summary', methodology='Catalog', observations=[],
+                          recommendations=[], limitations=['No global guarantee'])
+        elif 'finding' in payload:
+            answer = dict(finding_id=payload['finding']['finding_id'], root_cause='Structural defect',
+                          violated_invariant='Consistency', counterexample_explanation='Mismatch',
+                          suggested_fix='Review implementation', fix_confidence=0.8,
+                          related_patterns=[], prevention_advice='Retain regression')
+        else:
+            assert 'formal_spec' in payload
+            answer = {'hypotheses': [dict(hypothesis_type='SEMANTIC_INVARIANT', statement='Check contents',
+                formal_invariant='Contents match oracle', test_strategy='Catalog', confidence=0.8, priority=5)]}
+        return httpx.Response(200, json={'choices': [{'message': {'content': json.dumps(answer)}}]})
 
-        # Patch ProblemStatementEngine.extract to return a valid spec
-        original_extract = ProblemStatementEngine.extract
-
-        async def mock_extract(self, problem_statement=None, code_path=None):
-            if problem_statement and "session" in problem_statement.lower():
-                return FormalSpec(
-                    algorithm_type=FormalAlgorithmTarget.HASH_TABLE,
-                    invariants=[FormalInvariant(name="load_factor", description="Load factor", formal_expression="size/capacity <= 0.75")],
-                    constraints=[], edge_cases=[], problem_statement=problem_statement
-                )
-            elif code_path and "bst" in str(code_path).lower():
-                return FormalSpec(
-                    algorithm_type=FormalAlgorithmTarget.BST,
-                    invariants=[FormalInvariant(name="bst_order", description="BST order", formal_expression="left < node < right")],
-                    constraints=[], edge_cases=[], problem_statement="BST"
-                )
-            else:
-                return await original_extract(self, problem_statement, code_path)
-
-        with patch.object(ProblemStatementEngine, 'extract', mock_extract):
-            result = await run_full_enhanced_audit(
-                target_filter=None,
-                problem_statement="Implement a session cache with TTL using a hash table",
-                llm_config=mock_config,
-                enable_hybrid=True,
-                verbose=False,
-            )
+    monkeypatch.setattr('agent.agents.elephant.create_provider',
+                        lambda *, config: OmniRouteProvider(config, transport=httpx.MockTransport(handle)))
+    result = await run_full_enhanced_audit(llm_config=config, seed=42)
 
     assert "reports" in result
     assert "matrix" in result

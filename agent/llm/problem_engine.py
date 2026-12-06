@@ -10,8 +10,10 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from agent.llm.config import LLMConfig, get_config
-from agent.llm.providers import create_provider
-from agent.llm.prompts import build_problem_engine_prompt
+from agent.llm.providers import create_provider, LLMProvider
+from agent.llm.consumer import ProviderConsumer, owned_operation
+from agent.schemas.run_types import OutputLanguage
+from agent.llm.prompts import build_problem_engine_prompt, build_system_prompt
 from agent.schemas.formal_spec import (
     AlgorithmTarget,
     Constraint,
@@ -20,22 +22,26 @@ from agent.schemas.formal_spec import (
     FormalInvariant,
     FormalSpec,
     get_default_spec,
+    validate_spec_consistency,
 )
 
 logger = logging.getLogger(__name__)
 
 
-class ProblemStatementEngine:
+class ProblemStatementEngine(ProviderConsumer):
     """Engine for extracting formal specifications from natural language."""
 
-    def __init__(self, config: Optional[LLMConfig] = None):
+    def __init__(self, config: Optional[LLMConfig] = None, *, provider: LLMProvider | None = None, output_language: OutputLanguage = 'es'):
         self.config = config or get_config()
-        self._provider = create_provider(self.config.provider, self.config)
+        self._set_provider(provider, output_language, create_provider)
 
+    @owned_operation
     async def extract(
         self,
         problem_statement: Optional[str] = None,
         code_path: Optional[Path] = None,
+        *,
+        expected_target: Optional[AlgorithmTarget] = None,
     ) -> FormalSpec:
         """Extract formal specification from problem statement and/or code file.
 
@@ -47,20 +53,25 @@ class ProblemStatementEngine:
             FormalSpec with algorithm type, invariants, constraints, edge cases
         """
         # Determine algorithm type from code if no problem statement
+        from agent.llm.safety import validate_inputs, read_code
+        validate_inputs(problem_statement)
         code_content = None
         if code_path and code_path.exists():
-            code_content = code_path.read_text(encoding="utf-8")
+            code_content = read_code(code_path)
 
         if problem_statement:
             # Use LLM to extract formal spec from natural language
-            return await self._extract_from_nl(problem_statement, code_content)
+            spec = await self._extract_from_nl(problem_statement, code_content)
         elif code_content:
             # Fallback: deterministic extraction from code
-            return await self._extract_from_code(code_content)
+            spec = await self._extract_from_code(code_content)
         else:
             # No input - return generic spec
             logger.warning("No problem statement or code provided, using generic spec")
-            return get_default_spec(AlgorithmTarget.GENERIC)
+            spec = get_default_spec(AlgorithmTarget.GENERIC)
+        # Outside the LLM fallback handler: never conceal a mismatch with fallback.
+        validate_spec_consistency(spec, expected_target)
+        return spec
 
     async def _extract_from_nl(
         self,
@@ -68,23 +79,28 @@ class ProblemStatementEngine:
         code_content: Optional[str] = None,
     ) -> FormalSpec:
         """Extract formal spec using LLM from natural language."""
-        prompt = build_problem_engine_prompt(problem_statement, code_content)
+        prompt = build_problem_engine_prompt(problem_statement, code_content, data_only=True)
 
         try:
-            model = self.config.get_model_for_task("problem_engine")
+            model = self.config.get_task_model_override("problem_engine")
             spec = await self._provider.generate_structured(
                 prompt=prompt,
                 schema=FormalSpec,
+                system_prompt=build_system_prompt('problem_engine', self.output_language),
                 model=model,
                 temperature=self.config.temperature,
             )
             logger.info(f"Successfully extracted formal spec: {spec.algorithm_type}")
             return spec
         except Exception as e:
-            logger.warning(f"LLM extraction failed: {e}. Falling back to deterministic.")
+            from agent.llm.safety import SafetyViolation
+            if isinstance(e, SafetyViolation):
+                raise
+            logger.warning("LLM specification extraction failed")
             if self.config.enable_fallback:
                 return await self._fallback_extract(problem_statement, code_content)
-            raise
+            from agent.llm.errors import stage_error
+            raise stage_error(e, "la especificación") from None
 
     async def _extract_from_code(self, code_content: str) -> FormalSpec:
         """Extract formal spec deterministically from code via AST analysis."""
@@ -203,7 +219,9 @@ async def extract_formal_spec(
     problem_statement: Optional[str] = None,
     code_path: Optional[Path] = None,
     config: Optional[LLMConfig] = None,
+    *,
+    expected_target: Optional[AlgorithmTarget] = None,
 ) -> FormalSpec:
-    """Convenience function to extract formal spec."""
+    """Extract a spec, optionally enforcing the caller-selected algorithm."""
     engine = ProblemStatementEngine(config)
-    return await engine.extract(problem_statement, code_path)
+    return await engine.extract(problem_statement, code_path, expected_target=expected_target)

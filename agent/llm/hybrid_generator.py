@@ -5,13 +5,20 @@ Merges, deduplicates, and ranks hypotheses from both sources.
 """
 
 import logging
-from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, List, Optional
+
+from pydantic import Field, ValidationError
+
+from agent.llm.safety import SafetyViolation
 
 from agent.llm.config import LLMConfig, get_config
-from agent.llm.providers import create_provider
-from agent.llm.prompts import build_hybrid_generator_prompt
-from agent.schemas.formal_spec import FormalSpec
+from agent.llm.providers import create_provider, LLMProvider
+from agent.llm.consumer import ProviderConsumer, owned_operation
+from agent.schemas.run_types import OutputLanguage
+from agent.llm.prompts import build_hybrid_generator_prompt, build_system_prompt
+from agent.schemas.formal_spec import (
+    FormalSpec, LLMOutputModel, OutputText, validate_spec_consistency,
+)
 from agent.schemas.hypothesis import (
     AuditHypothesis,
     HypothesisSet,
@@ -22,18 +29,35 @@ from agent.schemas.hypothesis import (
 logger = logging.getLogger(__name__)
 
 
-class LLMHypothesisAugmenter:
+class LLMHypothesisProposal(LLMOutputModel):
+    """Model-authored content only; identity and authority belong to the server."""
+
+    hypothesis_type: HypothesisType = Field(strict=False)
+    statement: OutputText
+    formal_invariant: OutputText
+    test_strategy: OutputText
+    confidence: float = Field(ge=0.0, le=1.0)
+    priority: int = Field(ge=1, le=10)
+
+
+class LLMHypothesisBatch(LLMOutputModel):
+    hypotheses: List[LLMHypothesisProposal] = Field(min_length=1, max_length=20)
+
+
+class LLMHypothesisAugmenter(ProviderConsumer):
     """Generates LLM-based semantic hypotheses to augment deterministic ones."""
 
-    def __init__(self, config: Optional[LLMConfig] = None):
+    def __init__(self, config: Optional[LLMConfig] = None, *, provider: LLMProvider | None = None, output_language: OutputLanguage = 'es'):
         self.config = config or get_config()
-        self._provider = create_provider(self.config.provider, self.config)
+        self._set_provider(provider, output_language, create_provider)
 
+    @owned_operation
     async def generate(
         self,
         formal_spec: FormalSpec,
         code_snippet: str,
         max_hypotheses: int = 5,
+        *, coverage_summary: dict | None = None,
     ) -> List[AuditHypothesis]:
         """Generate LLM hypotheses for the given spec and code.
 
@@ -45,54 +69,53 @@ class LLMHypothesisAugmenter:
         Returns:
             List of LLM-generated AuditHypothesis objects
         """
-        # Prepare prompt input
-        prompt_input = {
-            "formal_spec": formal_spec.to_dict(),
-            "code_snippet": code_snippet,
-        }
-
-        prompt = build_hybrid_generator_prompt(prompt_input, code_snippet)
+        prompt = build_hybrid_generator_prompt(
+            formal_spec.to_dict(), code_snippet, data_only=True, coverage_summary=coverage_summary,
+        )
 
         try:
-            model = self.config.get_model_for_task("hybrid_generator")
-            # Use a dynamic schema for list of hypotheses
-            from pydantic import BaseModel, Field
-            from typing import List
-
-            class HypothesisList(BaseModel):
-                hypotheses: List[Dict[str, Any]]
-
+            model = self.config.get_task_model_override("hybrid_generator")
             result = await self._provider.generate_structured(
                 prompt=prompt,
-                schema=HypothesisList,
+                schema=LLMHypothesisBatch,
+                system_prompt=build_system_prompt('hybrid_generator', self.output_language),
                 model=model,
                 temperature=self.config.temperature,
             )
 
+            # Revalidate the complete batch before truncation or server enrichment.
+            result = LLMHypothesisBatch(hypotheses=result.hypotheses)
             hypotheses = []
             for i, h_data in enumerate(result.hypotheses[:max_hypotheses]):
                 hypothesis = AuditHypothesis(
                     id=f"LLM-{formal_spec.algorithm_type.value}-{i+1:02d}",
                     target=formal_spec.algorithm_type,
-                    hypothesis_type=HypothesisType(h_data.get("hypothesis_type", "SEMANTIC_INVARIANT")),
-                    statement=h_data.get("statement", ""),
-                    formal_invariant=h_data.get("formal_invariant", ""),
-                    test_strategy=h_data.get("test_strategy", ""),
+                    hypothesis_type=h_data.hypothesis_type,
+                    statement=h_data.statement,
+                    formal_invariant=h_data.formal_invariant,
+                    test_strategy=h_data.test_strategy,
                     source=HypothesisSource.LLM,
-                    confidence=h_data.get("confidence", 0.5),
-                    priority=h_data.get("priority", 3),
+                    confidence=h_data.confidence,
+                    priority=h_data.priority,
                     metadata={"llm_generated": True, "model": model},
                 )
                 hypotheses.append(hypothesis)
 
+            if not hypotheses:
+                raise ValueError("Empty hypothesis batch")
             logger.info(f"Generated {len(hypotheses)} LLM hypotheses")
             return hypotheses
 
+        except SafetyViolation:
+            raise
+        except ValidationError:
+            raise SafetyViolation("output_contract", status_code=400) from None
         except Exception as e:
-            logger.warning(f"LLM hypothesis generation failed: {e}")
+            logger.warning("LLM hypothesis generation failed")
             if self.config.enable_fallback:
                 return self._fallback_hypotheses(formal_spec, code_snippet, max_hypotheses)
-            raise
+            from agent.llm.errors import stage_error
+            raise stage_error(e, "la generación de hipótesis") from None
 
     def _fallback_hypotheses(
         self,
@@ -213,6 +236,7 @@ class HybridGenerator:
         Returns:
             HypothesisSet with merged, deduplicated, ranked hypotheses
         """
+        validate_spec_consistency(formal_spec, target)
         hypothesis_set = HypothesisSet()
 
         # 1. Generate deterministic hypotheses (existing logic)
@@ -229,7 +253,7 @@ class HybridGenerator:
                 test_strategy=h.test_strategy,
                 source=HypothesisSource.DETERMINISTIC,
                 confidence=1.0,  # Deterministic hypotheses have full confidence
-                priority=3,  # Default priority
+                priority=10,  # Higher priority than LLM to ensure iteration-specific hypotheses are tested first
                 metadata=h.metadata,
             )
             hypothesis_set.add(audit_hyp)
@@ -246,6 +270,8 @@ class HybridGenerator:
             )
 
             for h in llm_hypotheses:
+                # Lower priority for LLM hypotheses to ensure deterministic iteration-specific ones are tested first
+                h.priority = min(h.priority, 5)
                 hypothesis_set.add(h)
 
             logger.info(f"Added {len(hypothesis_set.get_llm_generated())} LLM hypotheses")

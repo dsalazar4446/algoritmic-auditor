@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 from agent.loop.audit_loop import AuditLoop
 from agent.schemas.hypothesis import AlgorithmTarget
 from agent.schemas.audit_report import EnhancedAuditReport, DetectionMatrix
-from agent.schemas.formal_spec import FormalSpec
+from agent.schemas.formal_spec import FormalSpec, validate_spec_consistency
 from agent.logger import AuditLogger
 from agent.llm.config import LLMConfig, ProviderType, get_config, set_config
 from agent.llm.problem_engine import ProblemStatementEngine, extract_formal_spec
@@ -77,7 +77,8 @@ def get_instance_factory(target: AlgorithmTarget, is_mutant: bool = False, mutan
 def get_code_snippet(target: AlgorithmTarget, code_file: Optional[Path] = None) -> Optional[str]:
     """Get code snippet from file or built-in reference implementation."""
     if code_file and code_file.exists():
-        return code_file.read_text(encoding="utf-8")
+        from agent.llm.safety import read_code
+        return read_code(code_file)
 
     # Return built-in reference code as fallback
     if target == AlgorithmTarget.HASH_TABLE:
@@ -154,6 +155,12 @@ async def run_enhanced_audit(
     mutant_id: Optional[str] = None,
     enable_hybrid: bool = True,
     verbose: bool = False,
+    session_id: Optional[str] = None,
+    run_id: Optional[str] = None,
+    output_language: str = 'es',
+    coverage_profile: str = 'standard',
+    seed: Optional[int] = None,
+    run_registry=None,
 ) -> EnhancedAuditReport:
     """
     Run the full enhanced audit pipeline.
@@ -172,218 +179,26 @@ async def run_enhanced_audit(
     Returns:
         EnhancedAuditReport with formal spec, hypotheses, certificates, and root cause analyses
     """
+    from agent.agents.elephant import ElephantOrchestrator
+    from agent.events.bus import get_event_bus
+    from agent.runs.registry import RunRegistry
+    from agent.schemas.run_types import AuditRunOptions
+    from agent.llm.safety import validate_inputs
+    import uuid
+    options = AuditRunOptions(output_language=output_language, coverage_profile=coverage_profile, seed=seed)
+    validate_inputs(problem_statement)
     config = llm_config or get_config()
-    logger = AuditLogger()
-
-    # Get instance factory if not provided
-    if instance_factory is None:
-        instance_factory = get_instance_factory(target, is_mutant, mutant_id)
-
-    # Handle code_path alias
     if code_path and not code_file:
-        from pathlib import Path
         code_file = Path(code_path)
-
-    # Get code snippet
-    code_snippet = get_code_snippet(target, code_file)
-
-    print("=" * 80)
-    print("SISTEMA DE AUDITORÍA ALGORÍTMICA HÍBRIDO - GRUPO 2 (BÚSQUEDA)")
-    print("Pipeline: Problem Statement Engine → Hybrid GEE Loop → Root Cause Analyzer")
-    print("=" * 80)
-
-    if problem_statement:
-        print(f"\n[1/3] PROBLEM STATEMENT ENGINE: Converting NL to Formal Spec...")
-        print(f"    Problem: {problem_statement[:80]}...")
-
-        engine = ProblemStatementEngine(config)
-        formal_spec = await engine.extract(
-            problem_statement=problem_statement,
-            code_path=code_file,
-        )
-        print(f"    ✓ Formal spec generated: {formal_spec.algorithm_type.value}")
-        print(f"    ✓ Invariants: {len(formal_spec.invariants)}")
-        print(f"    ✓ Constraints: {len(formal_spec.constraints)}")
-        print(f"    ✓ Edge cases: {len(formal_spec.edge_cases)}")
-    else:
-        print(f"\n[1/3] PROBLEM STATEMENT ENGINE: Using default spec for {target.value}")
-
-        # Create default formal spec based on target
-        from agent.schemas.formal_spec import (
-            FormalInvariant, Constraint, ConstraintType, EdgeCase
-        )
-
-        if target == AlgorithmTarget.HASH_TABLE:
-            formal_spec = FormalSpec(
-                algorithm_type=AlgorithmTarget.HASH_TABLE,
-                invariants=[
-                    FormalInvariant(
-                        name="load_factor_bound",
-                        description="Load factor never exceeds max_load_factor",
-                        formal_expression="size / capacity <= max_load_factor",
-                        algorithm_specific=True
-                    ),
-                    FormalInvariant(
-                        name="key_uniqueness",
-                        description="No duplicate keys in the table",
-                        formal_expression="forall k1, k2: k1 != k2 -> get(k1) != get(k2)",
-                        algorithm_specific=True
-                    ),
-                    FormalInvariant(
-                        name="key_retrieval",
-                        description="Inserted keys can be retrieved",
-                        formal_expression="insert(k, v); get(k) == v",
-                        algorithm_specific=True
-                    ),
-                ],
-                constraints=[
-                    Constraint(
-                        name="capacity_positive",
-                        type=ConstraintType.BOUND,
-                        description="Capacity must be positive",
-                        formal_expression="capacity > 0"
-                    ),
-                    Constraint(
-                        name="load_factor_range",
-                        type=ConstraintType.BOUND,
-                        description="Load factor between 0 and 1",
-                        formal_expression="0 < max_load_factor <= 1"
-                    ),
-                ],
-                edge_cases=[
-                    EdgeCase(
-                        name="empty_table",
-                        description="Operations on empty table",
-                        test_scenario="get/insert/delete on empty table"
-                    ),
-                    EdgeCase(
-                        name="resize_trigger",
-                        description="Resize triggered at load factor threshold",
-                        test_scenario="Insert until resize occurs"
-                    ),
-                    EdgeCase(
-                        name="delete_last_element",
-                        description="Delete the last element in a bucket",
-                        test_scenario="Insert then delete until bucket empty"
-                    ),
-                ],
-                problem_statement="Default hash table specification"
-            )
-        else:
-            formal_spec = FormalSpec(
-                algorithm_type=AlgorithmTarget.BST,
-                invariants=[
-                    FormalInvariant(
-                        name="bst_ordering",
-                        description="Left < Node < Right for all nodes",
-                        formal_expression="forall n: n.left.key < n.key < n.right.key",
-                        algorithm_specific=True
-                    ),
-                    FormalInvariant(
-                        name="height_balance",
-                        description="Tree height within balance bounds",
-                        formal_expression="height <= 2 * log2(size + 1)",
-                        algorithm_specific=True
-                    ),
-                    FormalInvariant(
-                        name="no_cycles",
-                        description="No cycles in tree structure",
-                        formal_expression="no cycles in parent/child pointers",
-                        algorithm_specific=True
-                    ),
-                ],
-                constraints=[
-                    Constraint(
-                        name="search_complexity",
-                        type=ConstraintType.COMPLEXITY,
-                        description="Search O(log n) average",
-                        formal_expression="O(log n)"
-                    ),
-                    Constraint(
-                        name="unique_keys",
-                        type=ConstraintType.BOUND,
-                        description="All keys must be unique",
-                        formal_expression="forall k1, k2: k1 != k2"
-                    ),
-                ],
-                edge_cases=[
-                    EdgeCase(
-                        name="single_node",
-                        description="Operations on single node tree",
-                        test_scenario="insert, delete, search on single element"
-                    ),
-                    EdgeCase(
-                        name="delete_two_children",
-                        description="Delete node with two children (successor)",
-                        test_scenario="Delete internal node with both children"
-                    ),
-                    EdgeCase(
-                        name="rotation_cases",
-                        description="All four rotation cases",
-                        test_scenario="LL, LR, RL, RR rotations"
-                    ),
-                ],
-                problem_statement="Default BST specification"
-            )
-
-    # Run Hybrid GEE Loop
-    print(f"\n[2/3] HYBRID GEE LOOP: Auditing {target.value}...")
-    if is_mutant:
-        print(f"    Target: Mutant {mutant_id}")
-    else:
-        print(f"    Target: Reference implementation")
-
-    loop = AuditLoop(
-        target=target,
-        instance_factory=instance_factory,
-        is_mutant=is_mutant,
-        mutant_id=mutant_id,
-        min_iterations=2,
-        max_iterations=3,
-        logger=logger,
-        verbose=verbose,
-        formal_spec=formal_spec,
-        llm_config=config,
-        code_snippet=code_snippet,
-        enable_hybrid=enable_hybrid,
-    )
-
-    # Run async to enable root cause analysis
-    enhanced_report = await loop.run_with_root_cause_analysis()
-
-    # Print results
-    base_report = enhanced_report.base_report
-    print(f"\n    Iterations: {base_report.iterations_count}")
-    print(f"    Total hypotheses: {base_report.total_hypotheses}")
-    print(f"    Accepted: {base_report.accepted_count}")
-    print(f"    Refuted: {base_report.refuted_count}")
-    print(f"    Findings: {len(base_report.findings)}")
-    print(f"    Verdict: {base_report.summary}")
-
-    if enhanced_report.root_cause_analyses:
-        print(f"\n[3/3] ROOT CAUSE ANALYSIS: {len(enhanced_report.root_cause_analyses)} analyses generated")
-        for i, analysis in enumerate(enhanced_report.root_cause_analyses):
-            print(f"\n    Analysis {i+1} for finding {analysis.finding_id}:")
-            print(f"      Root cause: {analysis.root_cause[:100]}...")
-            print(f"      Violated invariant: {analysis.violated_invariant}")
-            print(f"      Suggested fix: {analysis.suggested_fix[:100]}...")
-            print(f"      Confidence: {analysis.fix_confidence:.2f}")
-            print(f"      Patterns: {', '.join(analysis.related_patterns)}")
-    else:
-        print(f"\n[3/3] ROOT CAUSE ANALYSIS: No analyses (no findings or LLM unavailable)")
-
-    # Print detection matrix
-    matrix = base_report.detection_matrix
-    print("\n" + "=" * 80)
-    print("MATRIZ DE DETECCIÓN")
-    print("=" * 80)
-    print(f"  VP - Mutantes detectados correctamente: {matrix.true_positives}")
-    print(f"  FP - Código sano marcado como erróneo  : {matrix.false_positives}")
-    print(f"  FN - Mutantes no detectados           : {matrix.false_negatives}")
-    print(f"  VN - Código sano aprobado formalmente : {matrix.true_negatives}")
-    print("=" * 80)
-
-    return enhanced_report
+    snippet = get_code_snippet(target, code_file)
+    elephant = ElephantOrchestrator(target, instance_factory or get_instance_factory(target, is_mutant, mutant_id),
+        options=options, llm_config=config, registry=run_registry or RunRegistry(get_event_bus()),
+        session_id=session_id or str(uuid.uuid4()), run_id=run_id or str(uuid.uuid4()),
+        problem_statement=problem_statement, code_path=code_file, code_snippet=snippet,
+        enable_hybrid=enable_hybrid, is_mutant=is_mutant, mutant_id=mutant_id)
+    report = await elephant.run()
+    print(report.base_report.summary)
+    return report
 
 
 async def run_full_enhanced_audit(
@@ -393,8 +208,14 @@ async def run_full_enhanced_audit(
     llm_config: Optional[LLMConfig] = None,
     enable_hybrid: bool = True,
     verbose: bool = False,
+    output_language: str = 'es',
+    coverage_profile: str = 'standard',
+    seed: Optional[int] = None,
+    run_registry=None,
 ) -> Dict[str, Any]:
     """Run enhanced audit on reference implementations and all mutants."""
+    from agent.schemas.run_types import AuditRunOptions
+    AuditRunOptions(output_language=output_language, coverage_profile=coverage_profile, seed=seed)
     logger = AuditLogger()
 
     # Determine which targets to audit
@@ -451,6 +272,8 @@ async def run_full_enhanced_audit(
                 mutant_id=item["mutant_id"],
                 enable_hybrid=enable_hybrid,
                 verbose=verbose,
+                output_language=output_language, coverage_profile=coverage_profile,
+                seed=seed, run_registry=run_registry,
             )
             enhanced_reports.append({
                 "target_id": item["id"],
@@ -466,10 +289,8 @@ async def run_full_enhanced_audit(
             total_matrix.true_negatives += m.true_negatives
 
         except Exception as e:
-            print(f"[!] Error auditing {item['name']}: {e}")
-            if verbose:
-                import traceback
-                traceback.print_exc()
+            from agent.llm.errors import public_error
+            print(f"[!] Error auditing {item['name']}: {public_error(e)}")
 
     # Print consolidated matrix
     print("\n" + "=" * 80)
@@ -601,6 +422,17 @@ Examples:
         help="Verbose output showing GEE loop details"
     )
 
+    def unsigned_seed(value):
+        try:
+            parsed = int(value)
+            if not 0 <= parsed < 2**64:
+                raise ValueError()
+            return parsed
+        except ValueError:
+            raise argparse.ArgumentTypeError('seed must be an unsigned 64-bit integer') from None
+    parser.add_argument('--output-language', choices=['es', 'en'], default='es')
+    parser.add_argument('--coverage-profile', choices=['standard', 'legacy'], default='standard')
+    parser.add_argument('--seed', type=unsigned_seed, default=None)
     args = parser.parse_args()
 
     # Build LLM config
@@ -613,6 +445,8 @@ Examples:
     llm_config = LLMConfig(
         provider=provider_map[args.provider],
         default_model=args.model or "qwen2.5-coder:14b",
+        problem_engine_model=args.model, hybrid_generator_model=args.model,
+        root_cause_model=args.model, audit_report_model=args.model,
         timeout_seconds=args.timeout,
         temperature=args.temperature,
         enable_fallback=not args.no_fallback,
@@ -637,42 +471,15 @@ Examples:
             llm_config=llm_config,
             enable_hybrid=not args.no_hybrid,
             verbose=args.verbose,
+            output_language=args.output_language, coverage_profile=args.coverage_profile, seed=args.seed,
         ))
-    elif target and args.mutant:
-        # Single mutant audit
-        instance_factory = get_instance_factory(target, True, args.mutant)
-        code_snippet = get_code_snippet(target, Path(args.code_file) if args.code_file else None)
-
-        loop = AuditLoop(
-            target=target,
-            instance_factory=instance_factory,
-            is_mutant=True,
-            mutant_id=args.mutant,
-            min_iterations=2,
-            max_iterations=3,
-            logger=AuditLogger(),
-            verbose=args.verbose,
-            formal_spec=None,  # Will use default
-            llm_config=llm_config,
-            code_snippet=code_snippet,
-            enable_hybrid=not args.no_hybrid,
-        )
-
-        enhanced_report = asyncio.run(loop.run_with_root_cause_analysis())
-
     elif target:
-        # Single target audit with problem statement
-        instance_factory = get_instance_factory(target, False, None)
         enhanced_report = asyncio.run(run_enhanced_audit(
-            target=target,
-            problem_statement=args.problem,
+            target=target, problem_statement=args.problem,
             code_file=Path(args.code_file) if args.code_file else None,
-            instance_factory=instance_factory,
-            llm_config=llm_config,
-            is_mutant=False,
-            mutant_id=None,
-            enable_hybrid=not args.no_hybrid,
-            verbose=args.verbose,
+            llm_config=llm_config, is_mutant=bool(args.mutant), mutant_id=args.mutant,
+            enable_hybrid=not args.no_hybrid, verbose=args.verbose,
+            output_language=args.output_language, coverage_profile=args.coverage_profile, seed=args.seed,
         ))
     else:
         parser.print_help()

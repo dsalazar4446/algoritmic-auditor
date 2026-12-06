@@ -16,6 +16,10 @@ class Executor:
         self.sandbox = SandboxRunner(default_timeout=timeout)
         self.diff_tool = DifferentialTool()
 
+    def execute_case(self, case, adapter):
+        from agent.coverage.execution import execute_case
+        return execute_case(case, adapter)
+
     def execute_test(
         self,
         target_instance: Any,

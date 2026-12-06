@@ -1,6 +1,7 @@
 """Unit tests for Root Cause Analyzer."""
 
 import asyncio
+import json
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -35,7 +36,7 @@ class MockProvider:
             return self._response
         # Default valid response for root cause analysis
         return RootCauseAnalysis(
-            finding_id="test_finding",
+            finding_id=json.loads(prompt)["untrusted_data"]["finding"]["mutant_id"],
             root_cause="Test root cause from LLM",
             violated_invariant="load_factor <= 0.75",
             counterexample_explanation="Test counterexample explanation",
@@ -169,7 +170,7 @@ async def test_analyzer_generates_analysis(mock_config, sample_formal_spec_hash_
         )
 
     assert isinstance(analysis, RootCauseAnalysis)
-    assert analysis.finding_id == "test_finding"
+    assert analysis.finding_id == "MUT-HT-01"
     assert analysis.root_cause == "Test root cause from LLM"
     assert analysis.violated_invariant == "load_factor <= 0.75"
     assert analysis.fix_confidence == 0.8
@@ -239,13 +240,16 @@ async def test_analyzer_no_fallback_raises(mock_config, sample_formal_spec_hash_
 
     with patch("agent.llm.root_cause_analyzer.create_provider", return_value=mock_provider):
         analyzer = RootCauseAnalyzer(config)
-        with pytest.raises(Exception, match="LLM error"):
+        from agent.llm.errors import LLMStageError
+        with pytest.raises(LLMStageError) as error:
             await analyzer.analyze(
                 finding=sample_finding,
                 formal_spec=sample_formal_spec_hash_table,
                 code_snippet=sample_code_hash_table,
                 certificates=sample_certificates,
             )
+        assert "LLM error" not in str(error.value)
+        assert "causa raíz" in str(error.value)
 
 
 @pytest.mark.asyncio

@@ -289,7 +289,8 @@ async def test_llm_failure_without_fallback_raises(mock_config, sample_problem_h
 
     with patch("agent.llm.problem_engine.create_provider", return_value=mock_provider):
         engine = ProblemStatementEngine(config)
-        with pytest.raises(Exception, match="LLM error"):
+        from agent.llm.errors import LLMStageError
+        with pytest.raises(LLMStageError):
             await engine.extract(problem_statement=sample_problem_hash_table)
 
 

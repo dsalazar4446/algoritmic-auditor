@@ -10,3 +10,5 @@ jinja2
 websockets
 httpx
 python-multipart
+python-dotenv
+pytest-asyncio

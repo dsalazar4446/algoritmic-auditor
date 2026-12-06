@@ -5,12 +5,17 @@ Uses LLM to analyze findings against formal spec, code, and certificates.
 """
 
 import logging
-from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from pydantic import ValidationError
+
+from agent.llm.safety import SafetyViolation
+
 from agent.llm.config import LLMConfig, get_config
-from agent.llm.providers import create_provider
-from agent.llm.prompts import build_root_cause_prompt
+from agent.llm.providers import create_provider, LLMProvider
+from agent.llm.consumer import ProviderConsumer, owned_operation
+from agent.schemas.run_types import OutputLanguage
+from agent.llm.prompts import build_root_cause_prompt, build_system_prompt
 from agent.schemas.audit_report import AuditFinding, RootCauseAnalysis
 from agent.schemas.formal_spec import FormalSpec
 from agent.schemas.verification import VerificationCertificate
@@ -18,19 +23,21 @@ from agent.schemas.verification import VerificationCertificate
 logger = logging.getLogger(__name__)
 
 
-class RootCauseAnalyzer:
+class RootCauseAnalyzer(ProviderConsumer):
     """Analyzes audit findings to provide root cause explanations and fix suggestions."""
 
-    def __init__(self, config: Optional[LLMConfig] = None):
+    def __init__(self, config: Optional[LLMConfig] = None, *, provider: LLMProvider | None = None, output_language: OutputLanguage = 'es'):
         self.config = config or get_config()
-        self._provider = create_provider(self.config.provider, self.config)
+        self._set_provider(provider, output_language, create_provider)
 
+    @owned_operation
     async def analyze(
         self,
         finding: AuditFinding,
         formal_spec: FormalSpec,
         code_snippet: str,
         certificates: List[VerificationCertificate],
+        *, expected_finding_id: str | None = None,
     ) -> RootCauseAnalysis:
         """Analyze a single finding for root cause and fix suggestion.
 
@@ -56,26 +63,36 @@ class RootCauseAnalyzer:
             finding=finding.to_dict(),
             certificate=cert_summary,
             code=code_snippet,
-            formal_spec=formal_spec.to_dict()
+            formal_spec=formal_spec.to_dict(),
+            data_only=True,
         )
 
         try:
-            model = self.config.get_model_for_task("root_cause_analyzer")
+            model = self.config.get_task_model_override("root_cause")
             result = await self._provider.generate_structured(
                 prompt=prompt,
                 schema=RootCauseAnalysis,
+                system_prompt=build_system_prompt('root_cause', self.output_language),
                 model=model,
                 temperature=self.config.temperature,
             )
 
-            logger.info(f"Generated root cause analysis for finding {finding.mutant_id}")
-            return result
-
-        except Exception as e:
-            logger.warning(f"Root cause analysis failed: {e}")
+        except SafetyViolation:
+            raise
+        except ValidationError:
+            raise SafetyViolation("output_contract", status_code=400) from None
+        except Exception as error:
+            logger.warning("root_cause analysis_failed")
             if self.config.enable_fallback:
                 return self._fallback_analysis(finding, formal_spec, code_snippet, certificates)
-            raise
+            from agent.llm.errors import stage_error
+            raise stage_error(error, "el análisis de causa raíz") from None
+
+        # Identity rejection is not an availability failure and cannot fall back.
+        if result.finding_id != (expected_finding_id if expected_finding_id is not None else finding.mutant_id):
+            raise SafetyViolation("finding_identity", status_code=400) from None
+        logger.info("root_cause analysis_success")
+        return result
 
     async def analyze_all(
         self,

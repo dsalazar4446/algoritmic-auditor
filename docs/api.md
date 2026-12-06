@@ -2,6 +2,41 @@
 
 This document describes the public API for the **Hybrid AI-Enhanced Algorithmic Auditor** for Hash Tables and BSTs.
 
+## Coordinated runs (schema version 2)
+
+The coordinated runner is the preferred entry point for retained evidence and standard coverage. Direct `AuditLoop` calls remain legacy-compatible; `/api/audit` is unchanged. The older examples below describe the legacy consumer interfaces, not the coordinated coverage guarantee.
+
+```python
+async def run_enhanced_audit(
+    target, problem_statement=None, code_file=None, code_path=None,
+    instance_factory=None, llm_config=None, is_mutant=False, mutant_id=None,
+    enable_hybrid=True, verbose=False, session_id=None, run_id=None,
+    output_language='es', coverage_profile='standard', seed=None,
+    run_registry=None,
+) -> EnhancedAuditReport: ...
+```
+
+CLI options: `--output-language {es,en}`, `--coverage-profile {standard,legacy}`, `--seed INTEGER`. Seed is an unsigned 64-bit integer; an omitted seed is resolved once and retained. Attachments are bounded UTF-8 context, never executed. The audited implementation is the registered built-in factory, not uploaded code.
+
+### HTTP API
+
+| Route | Contract |
+|---|---|
+| `POST /api/audit/enhanced` | Multipart synchronous audit; response includes `run_id` and report |
+| `POST /api/audit/enhanced/stream` | Multipart start; returns `run_id`; work continues independently of the connection |
+| `GET /api/audit/runs/{run_id}/report` | Authoritative `AuditRunSnapshot` version `2`, including partial evidence |
+| `GET /api/audit/runs/{run_id}/events?after=N` | Ordered diagnostic event history after sequence N |
+| `POST /api/audit/runs/{run_id}/cancel` | Explicit cancellation; closing a modal/socket does not cancel |
+| `WS /api/logs/ws?run_id=...` | Run-isolated diagnostic event delivery |
+
+Both enhanced forms accept `target` (`HASH_TABLE`/`BST`), `audit_mode` (`classic`/`enhanced`), optional `problem_statement`, `code_file`, `provider`, `model`, plus `output_language`, `coverage_profile`, `seed`. Invalid language/profile/seed returns 400 before work; oversized input returns 413. Registry capacity rejection returns 409. Unknown or expired snapshots return 404.
+
+`AuditRunSnapshot` contains immutable `options`, `output_language`, `status`, `steps`, `workers`, `report` (nullable), `partial_evidence`, `reason_code`, and `warnings`. Terminal failure can retain useful evidence even with no report. `EnhancedAuditReport` retains `base_report`, `formal_spec`, and `root_cause_analyses`, adding coverage plan/result, `cases`, reproductions, steps/workers and optional advisory narrative. Consumers must not substitute `mutant_id` for the new `finding_id`.
+
+Process status (`completed`/`failed`/`cancelled`, etc.), coverage (`complete`/`partial`/`not_started`), and outcome (`violation_found`/`no_violation_observed`/`inconclusive`) are independent. Partial coverage without a finding is inconclusive. A completed process is not proof of correctness. Standard coverage requires all directed cases and 100 unique seeded sequences for each of six families, bounded by 200 candidates per family and 30 accumulated active seconds, excluding LLM waits. Replay does not fill quotas.
+
+Up to 100 runs are retained in memory; only least-recently-accessed terminal runs are evicted, with their event history. Active runs are never evicted; restarting loses all retention. Persist downloads yourself if needed. See [coverage, lifecycle, timeouts and limitations](goldfish-cobertura-informes.md) for exact catalog/seed/return contracts and synthesis limits.
+
 ## Table of Contents
 
 1. [AuditLoop](#auditloop) - Main orchestration class

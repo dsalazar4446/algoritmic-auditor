@@ -5,9 +5,29 @@ into formal specifications suitable for automated algorithmic auditing.
 """
 
 from enum import Enum
-from typing import List, Optional
+from functools import partial
+from typing import Annotated, List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+
+
+def _bounded_utf8(value: str, *, limit: int) -> str:
+    """Bound model-supplied data without an LLM dependency or input disclosure."""
+    if len(value.encode("utf-8")) > limit:
+        raise ValueError("Output text exceeds its byte limit")
+    return value
+
+
+Identifier = Annotated[str, Field(max_length=200)]
+OutputText = Annotated[str, AfterValidator(partial(_bounded_utf8, limit=8192))]
+OutputCode = Annotated[str, AfterValidator(partial(_bounded_utf8, limit=32768))]
+OriginalStatement = Annotated[str, AfterValidator(partial(_bounded_utf8, limit=16384))]
+
+
+class LLMOutputModel(BaseModel):
+    """Strict model data only; never silently accept execution/identity fields."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, hide_input_in_errors=True)
 
 
 class AlgorithmTarget(str, Enum):
@@ -25,16 +45,16 @@ class ConstraintType(str, Enum):
     RESOURCE = "resource"
 
 
-class FormalInvariant(BaseModel):
+class FormalInvariant(LLMOutputModel):
     """A formal invariant - a mathematical property that must always hold."""
 
-    name: str = Field(
+    name: Identifier = Field(
         description="Unique identifier for this invariant"
     )
-    description: str = Field(
+    description: OutputText = Field(
         description="Human-readable description of the invariant"
     )
-    formal_expression: str = Field(
+    formal_expression: OutputText = Field(
         description="Mathematical/logic expression (e.g., 'size / capacity <= 0.75')"
     )
     algorithm_specific: bool = Field(
@@ -43,86 +63,91 @@ class FormalInvariant(BaseModel):
     )
 
 
-class Constraint(BaseModel):
+class Constraint(LLMOutputModel):
     """A constraint on the algorithm (precondition, bound, complexity, resource)."""
 
-    name: str = Field(
+    name: Identifier = Field(
         description="Unique identifier for this constraint"
     )
     type: ConstraintType = Field(
+        strict=False,
         description="Type of constraint"
     )
-    description: str = Field(
+    description: OutputText = Field(
         description="Human-readable description"
     )
-    formal_expression: Optional[str] = Field(
+    formal_expression: Optional[OutputText] = Field(
         default=None,
         description="Optional formal expression (e.g., 'capacity >= 10000')"
     )
 
 
-class EdgeCase(BaseModel):
+class EdgeCase(LLMOutputModel):
     """An edge case scenario that needs specific testing."""
 
-    name: str = Field(
+    name: Identifier = Field(
         description="Unique identifier for this edge case"
     )
-    description: str = Field(
+    description: OutputText = Field(
         description="Human-readable description of the edge case"
     )
-    test_scenario: str = Field(
+    test_scenario: OutputText = Field(
         description="How to trigger this edge case in a test"
     )
 
 
-class ComplexitySpec(BaseModel):
+class ComplexitySpec(LLMOutputModel):
     """Complexity requirements for the algorithm."""
 
-    time_best: Optional[str] = Field(
+    time_best: Optional[OutputText] = Field(
         default=None,
         description="Best case time complexity (e.g., 'O(1)')"
     )
-    time_average: Optional[str] = Field(
+    time_average: Optional[OutputText] = Field(
         default=None,
         description="Average case time complexity (e.g., 'O(log n)')"
     )
-    time_worst: Optional[str] = Field(
+    time_worst: Optional[OutputText] = Field(
         default=None,
         description="Worst case time complexity (e.g., 'O(n)')"
     )
-    space: Optional[str] = Field(
+    space: Optional[OutputText] = Field(
         default=None,
         description="Space complexity (e.g., 'O(n)')"
     )
 
 
-class FormalSpec(BaseModel):
+class FormalSpec(LLMOutputModel):
     """Complete formal specification extracted from a problem statement."""
 
     algorithm_type: AlgorithmTarget = Field(
+        strict=False,
         description="Type of algorithm to audit"
     )
     invariants: List[FormalInvariant] = Field(
         default_factory=list,
+        max_length=50,
         description="Formal invariants that must hold"
     )
     constraints: List[Constraint] = Field(
         default_factory=list,
+        max_length=50,
         description="Constraints on the algorithm"
     )
     edge_cases: List[EdgeCase] = Field(
         default_factory=list,
+        max_length=50,
         description="Edge cases to test"
     )
     complexity_requirements: Optional[ComplexitySpec] = Field(
         default=None,
         description="Time/space complexity requirements"
     )
-    reference_implementation: Optional[str] = Field(
+    reference_implementation: Optional[OutputCode] = Field(
         default=None,
         description="Optional path or code snippet of reference implementation"
     )
-    problem_statement: str = Field(
+    problem_statement: OriginalStatement = Field(
         description="Original natural language problem statement for traceability"
     )
 
@@ -137,6 +162,37 @@ class FormalSpec(BaseModel):
     def to_dict(self) -> dict:
         """Convert to dictionary for LLM prompts."""
         return self.model_dump(mode="json")
+
+
+class SpecConsistencyError(ValueError):
+    """Mismatch with a caller-selected target; only enum values are exposed."""
+
+    def __init__(self, expected: AlgorithmTarget, actual: AlgorithmTarget):
+        self.expected = AlgorithmTarget(expected)
+        self.actual = AlgorithmTarget(actual)
+        super().__init__(
+            f"Especificación incompatible: se solicitó {self.expected.value}, "
+            f"pero se obtuvo {self.actual.value}. La auditoría se ha detenido."
+        )
+
+
+def validate_spec_consistency(
+    spec: FormalSpec, expected_target: Optional[AlgorithmTarget] = None,
+) -> None:
+    """Enforce the caller's concrete target, not a keyword guess from input.
+
+    None/GENERIC keep standalone extraction unconstrained. GENERIC output
+    cannot satisfy a concrete target. Normalize the two existing target enums
+    by their values without changing either public schema.
+    """
+    if expected_target is None:
+        return
+    expected = AlgorithmTarget(expected_target)
+    if expected == AlgorithmTarget.GENERIC:
+        return
+    actual = AlgorithmTarget(spec.algorithm_type)
+    if actual != expected:
+        raise SpecConsistencyError(expected, actual)
 
 
 # Default specifications for each algorithm target (fallback when no problem statement)

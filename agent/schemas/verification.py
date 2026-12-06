@@ -13,6 +13,10 @@ class Verdict(str, Enum):
 
 
 class VerificationCertificate(BaseModel):
+    certificate_id: Optional[str] = None
+    case_id: Optional[str] = None
+    checker_id: Optional[str] = None
+    operation_index: Optional[int] = None
     target_id: str = Field(description="Identificador del objetivo o estructura validada")
     verdict: Verdict = Field(description="Veredicto formal del validador")
     violations: List[str] = Field(default_factory=list, description="Lista de invariantes violados")
