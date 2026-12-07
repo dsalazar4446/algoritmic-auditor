@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T12:00:00Z",
+  "title": "Auditor Híbrido — propuestas, no selección de producción",
+  "extensions": {
+    "motion": [{"name": "phase-state", "value": "180ms", "purpose": "Transición de fondo y borde; anulada con prefers-reduced-motion."}],
+    "breakpoints": [{"name": "mobile", "value": "700px"}, {"name": "compact", "value": "920px"}, {"name": "narrow-desktop", "value": "1150px"}],
+    "shadows": [{"name": "dark-panel", "value": "0 12px 30px #101f2222", "purpose": "Separación suave entre panel y fondo."}]
+  },
+  "components": [
+    {"name":"Acción principal","kind":"button","refersTo":"button-primary","html":"<button class=\"ds-primary\">Reanudar demo</button>","css":".ds-primary{background:#743724;color:#fafbf7;border:1px solid #e5ab91;border-radius:5px;padding:8px 12px;font:550 12px system-ui;cursor:pointer}.ds-primary:hover{filter:brightness(1.08)}.ds-primary:focus-visible{outline:2px solid #e5ab91;outline-offset:4px}"},
+    {"name":"Acción secundaria","kind":"button","html":"<button class=\"ds-secondary\">Reiniciar</button>","css":".ds-secondary{background:#1e3338;color:#f1f3ed;border:1px solid #586866;border-radius:5px;padding:8px 12px;font:12px system-ui}.ds-secondary:hover{background:#4b2816}.ds-secondary:focus-visible{outline:2px solid #e5ab91;outline-offset:4px}"},
+    {"name":"Búsqueda","kind":"input","html":"<input class=\"ds-search\" aria-label=\"Buscar evento\" placeholder=\"Buscar evento…\">","css":".ds-search{background:#283f42;color:#f1f3ed;border:1px solid #586866;border-radius:5px;padding:8px;font:12px system-ui}.ds-search::placeholder{color:#c0cbc5}.ds-search:focus-visible{outline:2px solid #e5ab91;outline-offset:4px}"},
+    {"name":"Navegación activa","kind":"nav","html":"<a class=\"ds-nav\" href=\"#supervision\" aria-current=\"page\">Supervisión</a>","css":".ds-nav{display:inline-block;background:#4b2816;color:#f1f3ed;border-radius:6px;padding:11px 13px;font:14px system-ui;text-decoration:none}.ds-nav:hover{background:#743724}.ds-nav:focus-visible{outline:2px solid #e5ab91;outline-offset:4px}"},
+    {"name":"Etiqueta","kind":"chip","html":"<span class=\"ds-tag\">H-01 · Demostración</span>","css":".ds-tag{display:inline-block;color:#c0cbc5;border:1px solid #586866;border-radius:4px;padding:3px 8px;font:12px system-ui}"},
+    {"name":"Panel","kind":"card","html":"<section class=\"ds-panel\"><h2>Actividad agéntica</h2><p>Ciclo GEE · Selecciona una etapa</p></section>","css":".ds-panel{background:#1e3338;color:#f1f3ed;border:1px solid #586866;border-radius:8px;padding:16px 18px;font:14px system-ui}.ds-panel h2{margin:0;font-size:16px}.ds-panel p{color:#c0cbc5;font-size:12px}"}
+  ],
+  "narrative": {
+    "northStar":"Evidencia a la vista",
+    "overview":"Documento limitado a los tres HTML de comparación, no al frontend de producción. La referencia cromática aportada por el usuario el 2026-12-04 sustituye la interpretación inicial azul/violeta. Los hexadecimales base son muestras aproximadas de esa imagen, no valores originales certificados.",
+    "keyCharacteristics":["Petróleo dominante, acciones óxido y selección marrón.","Dos temas reales: Espacio profundo y Luz estelar.","Español, controles familiares y datos explícitamente demostrativos."],
+    "rules":[{"name":"The Reference Rule","body":"No sustituir esta referencia por una paleta espacial genérica violeta/azul.","section":"colors"}],
+    "dos":["Do mantener actividad y logs con igual prioridad.","Do identificar resultados y descargas como demostración.","Do conservar estados legibles en ambos temas y con movimiento reducido."],
+    "donts":["Don't introducir violeta o azul espacial ajenos a la referencia.","Don't presentar estos escenarios como auditorías reales.","Don't considerar aprobada una composición de producción por existir estos prototipos."]
+  }
+}

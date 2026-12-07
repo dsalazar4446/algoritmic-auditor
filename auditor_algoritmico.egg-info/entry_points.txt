@@ -1,0 +1,3 @@
+[console_scripts]
+ce = audit_runner_enhanced:main
+comandoestelar = audit_runner_enhanced:main

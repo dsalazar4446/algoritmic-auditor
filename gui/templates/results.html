@@ -1,0 +1,38 @@
+<div class="p-4 bg-[#1F3537] rounded-lg">
+    <h2 class="text-xl mb-4 text-[#8B3A24]">Resultados de la Auditoría</h2>
+    <div class="space-y-4">
+        <div>
+            <h3 class="text-lg text-[#D1D5DB]">Resumen</h3>
+            <p class="text-[#5E6E6F]">{{ summary }}</p>
+        </div>
+        <div>
+            <h3 class="text-lg text-[#D1D5DB]">Matriz de Detección</h3>
+            <table class="w-full text-left text-sm text-[#D1D5DB]">
+                <thead>
+                    <tr>
+                        <th>Métrica</th>
+                        <th>Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>True Positives</td>
+                        <td>{{ detection_matrix.true_positives }}</td>
+                    </tr>
+                    <tr>
+                        <td>False Positives</td>
+                        <td>{{ detection_matrix.false_positives }}</td>
+                    </tr>
+                    <tr>
+                        <td>False Negatives</td>
+                        <td>{{ detection_matrix.false_negatives }}</td>
+                    </tr>
+                    <tr>
+                        <td>True Negatives</td>
+                        <td>{{ detection_matrix.true_negatives }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

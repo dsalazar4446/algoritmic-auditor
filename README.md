@@ -1,48 +1,41 @@
-# Bitácora 2: Estructuras de Búsqueda
+# Auditor Híbrido IA-Mejorado (GEE Cycle)
 
-Repositorio para el análisis de Tabla Hash, Árboles AVL y Árboles B+.
+Auditor algorítmico diseñado para detectar vulnerabilidades utilizando un ciclo Generador-Executor-Evaluador (GEE) potenciado por LLMs y validadores deterministas.
 
-## Clonación del Repositorio
+## 📋 Índice
+1. [Instalación](#-instalación)
+2. [Guía de la CLI](#-guía-de-la-cli)
+3. [Guía de Grafo (Graphify)](#-guía-de-grafo-graphify)
+
+## 🚀 Instalación
+
+Este proyecto utiliza un entorno virtual de Python. Se recomienda usar `pip` o `uv`.
+
 ```bash
-git clone https://github.com/dsalazar4446/equipo2_bitacora2.git
+# Clonar el repositorio
+git clone <url-del-repo>
 cd equipo2_bitacora2
-```
 
-## Requisitos
-- Python 3.15+
-- Entorno virtual recomendado:
-```bash
+# Crear entorno virtual e instalar dependencias
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
+
+# Instalar el CLI en modo editable para usar los alias
+pip install -e .
 ```
 
-## Ejecución y Reproducción de Experimentos
-1. Generar datos y mediciones (esto generará `resultados_estructuras.csv`):
-   `cd src && python3 pruebas_estructuras.py`
-2. Generar análisis, estadísticas y gráficas:
-   `cd src && python3 analisis_graficas_estructuras.py`
-3. Los resultados (gráficas y tablas LaTeX) se encontrarán en los directorios `assets/` y la raíz.
+Tras la instalación, los alias `ce` y `comandoestelar` estarán disponibles en tu entorno.
 
-## Control de Semillas
-- Se utiliza `random.seed(42)` en `src/pruebas_estructuras.py` para garantizar reproducibilidad.
+## 🖥️ Guía de la CLI
 
-## Resultados Visuales
+Para una guía detallada sobre cómo ejecutar el auditor, sus parámetros de configuración, selección de proveedores y modelos, consulta:
+**[docs/cli_guide.md](docs/cli_guide.md)**
 
-### Inserción Comparativa
-![Inserción Hash vs AVL vs B+](assets/grafica_insert_comparativa.png)
+## 📊 Guía de Grafo (Graphify)
 
-### Búsqueda Exitosa Comparativa
-![Búsqueda Hash vs AVL vs B+](assets/grafica_search_comparativa.png)
+Para aprender a utilizar Graphify para navegar la estructura del proyecto y realizar consultas semánticas, consulta:
+**[docs/graph_guide.md](docs/graph_guide.md)**
 
-### Eliminación Comparativa
-![Eliminación Hash vs AVL vs B+](assets/grafica_delete_comparativa.png)
-
-### Altura AVL vs B+
-![Comparación de Alturas](assets/grafica_altura_avl_bplus.png)
-
-### Factor de Carga Hash
-![Comportamiento Hash (Rehash)](assets/grafica_factor_carga_hash.png)
-
-### Escaneo de Rango (B+)
-![Escaneo Rango B+](assets/grafica_range_scan_bplus.png)
+---
+*Desarrollado para auditoría algorítmica robusta.*

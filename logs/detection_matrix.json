@@ -1,0 +1,188 @@
+{
+  "seed": 42,
+  "counts": {
+    "VP": 3,
+    "TN": 2,
+    "FP": 0,
+    "FN": 0
+  },
+  "mutation_score_tuesday": 1.0,
+  "cases": [
+    {
+      "id": "HEALTHY_HASH",
+      "company_profile": "Lightyear_Instant_Healthy",
+      "is_mutant": false,
+      "status": "Auditoría completó 2 iteraciones sin violaciones estructurales. Todos los certificados validados formalmente. Razón de parada: Convergencia lograda: 2 certificados válidos consecutivos.",
+      "classification": "TN",
+      "violated_invariants": []
+    },
+    {
+      "id": "HEALTHY_AVL",
+      "company_profile": "Lightyear_Balance_Healthy",
+      "is_mutant": false,
+      "status": "Auditoría completó 2 iteraciones sin violaciones estructurales. Todos los certificados validados formalmente. Razón de parada: Convergencia lograda: 2 certificados válidos consecutivos.",
+      "classification": "TN",
+      "violated_invariants": []
+    },
+    {
+      "id": "M1",
+      "company_profile": "Fintech_SessionCache",
+      "defect_type": "sutil_rehash",
+      "is_mutant": true,
+      "status": "Auditoría completó 3 iteraciones. Se detectaron 3 anomalías estructurales. Razón de parada: Alcanzado el número máximo de iteraciones (3).",
+      "classification": "VP",
+      "violated_invariants": [
+        "El factor de carga no supera max_load_factor y el rehash preserva todos los elementos sin pérdidas.",
+        "La eliminación de un nodo intermedio en una cubeta con múltiples colisiones no orfana los nodos subsecuentes.",
+        "Todas las claves residen en su cubeta canónica determinada por hash(k) % capacity."
+      ],
+      "counterexample": {
+        "operations": [
+          {
+            "op": "put",
+            "args": [
+              "k1",
+              10
+            ]
+          },
+          {
+            "op": "put",
+            "args": [
+              "k2",
+              20
+            ]
+          },
+          {
+            "op": "put",
+            "args": [
+              "k3",
+              30
+            ]
+          },
+          {
+            "op": "put",
+            "args": [
+              "k4",
+              40
+            ]
+          },
+          {
+            "op": "put",
+            "args": [
+              "k5",
+              50
+            ]
+          }
+        ],
+        "violations": [
+          "Inconsistencia de tamaño: reportado=30, conteo_real=6"
+        ]
+      }
+    },
+    {
+      "id": "M2",
+      "company_profile": "Bank_SessionTokens",
+      "defect_type": "estado_contador",
+      "is_mutant": true,
+      "status": "Auditoría completó 3 iteraciones. Se detectaron 1 anomalías estructurales. Razón de parada: Alcanzado el número máximo de iteraciones (3).",
+      "classification": "VP",
+      "violated_invariants": [
+        "La eliminación de un nodo intermedio en una cubeta con múltiples colisiones no orfana los nodos subsecuentes."
+      ],
+      "counterexample": {
+        "operations": [
+          {
+            "op": "put",
+            "args": [
+              5,
+              "v5"
+            ]
+          },
+          {
+            "op": "put",
+            "args": [
+              15,
+              "v15"
+            ]
+          },
+          {
+            "op": "put",
+            "args": [
+              25,
+              "v25"
+            ]
+          },
+          {
+            "op": "delete",
+            "args": [
+              15
+            ]
+          }
+        ],
+        "violations": [
+          "Inconsistencia de tamaño: reportado=33, conteo_real=31"
+        ]
+      }
+    },
+    {
+      "id": "M3",
+      "company_profile": "Ecommerce_PriceCatalog",
+      "defect_type": "frontera_balance",
+      "is_mutant": true,
+      "status": "Auditoría completó 3 iteraciones. Se detectaron 3 anomalías estructurales. Razón de parada: Alcanzado el número máximo de iteraciones (3).",
+      "classification": "VP",
+      "violated_invariants": [
+        "Toda inserción mantiene la propiedad estricta de orden BST y la aciclicidad.",
+        "La eliminación de un nodo con dos hijos preserva el orden BST utilizando el sucesor in-order.",
+        "El cálculo de altura es exacto en nodos unilaterales y respeta la cota ceil(log2(n+1)) <= h <= n."
+      ],
+      "counterexample": {
+        "operations": [
+          {
+            "op": "insert",
+            "args": [
+              40
+            ]
+          },
+          {
+            "op": "insert",
+            "args": [
+              20
+            ]
+          },
+          {
+            "op": "insert",
+            "args": [
+              60
+            ]
+          },
+          {
+            "op": "insert",
+            "args": [
+              10
+            ]
+          },
+          {
+            "op": "insert",
+            "args": [
+              30
+            ]
+          }
+        ],
+        "violations": [
+          "Inconsistencia de puntero parent en nodo '4': esperado='13', real='None'",
+          "Inconsistencia de puntero parent en nodo '10': esperado='4', real='None'",
+          "Inconsistencia de puntero parent en nodo '115': esperado='126', real='None'",
+          "Inconsistencia de puntero parent en nodo '72': esperado='115', real='None'",
+          "Inconsistencia de puntero parent en nodo '60': esperado='72', real='None'",
+          "Inconsistencia de puntero parent en nodo '112': esperado='72', real='None'",
+          "Inconsistencia de puntero parent en nodo '102': esperado='112', real='None'",
+          "Inconsistencia de puntero parent en nodo '113': esperado='112', real='None'",
+          "Inconsistencia de puntero parent en nodo '120': esperado='115', real='None'",
+          "Inconsistencia de puntero parent en nodo '230': esperado='259', real='None'",
+          "Inconsistencia de puntero parent en nodo '288': esperado='280', real='None'"
+        ]
+      }
+    }
+  ]
+}

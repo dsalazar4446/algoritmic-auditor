@@ -1,0 +1,1142 @@
+[
+  {
+    "structure": "HashTable",
+    "family": "uniform_random",
+    "n": 100,
+    "insert": {
+      "median_ms": 0.0833,
+      "q1_ms": 0.083,
+      "q3_ms": 0.085,
+      "iqr_ms": 0.002,
+      "mean_ms": 0.0869,
+      "stdev_ms": 0.0077
+    },
+    "search_hit": {
+      "median_ms": 0.0155,
+      "q1_ms": 0.0154,
+      "q3_ms": 0.0155,
+      "iqr_ms": 0.0001,
+      "mean_ms": 0.0159,
+      "stdev_ms": 0.0012
+    },
+    "search_miss": {
+      "median_ms": 0.0393,
+      "q1_ms": 0.0389,
+      "q3_ms": 0.0408,
+      "iqr_ms": 0.0019,
+      "mean_ms": 0.0402,
+      "stdev_ms": 0.0018
+    },
+    "delete": {
+      "median_ms": 0.0213,
+      "q1_ms": 0.0212,
+      "q3_ms": 0.0215,
+      "iqr_ms": 0.0002,
+      "mean_ms": 0.0221,
+      "stdev_ms": 0.002
+    },
+    "structural_metric_mean": 0.74
+  },
+  {
+    "structure": "HashTable",
+    "family": "uniform_random",
+    "n": 500,
+    "insert": {
+      "median_ms": 0.5509,
+      "q1_ms": 0.5477,
+      "q3_ms": 0.5526,
+      "iqr_ms": 0.0049,
+      "mean_ms": 0.5594,
+      "stdev_ms": 0.0384
+    },
+    "search_hit": {
+      "median_ms": 0.0148,
+      "q1_ms": 0.0147,
+      "q3_ms": 0.0151,
+      "iqr_ms": 0.0005,
+      "mean_ms": 0.0158,
+      "stdev_ms": 0.0021
+    },
+    "search_miss": {
+      "median_ms": 0.0382,
+      "q1_ms": 0.0375,
+      "q3_ms": 0.0412,
+      "iqr_ms": 0.0038,
+      "mean_ms": 0.0392,
+      "stdev_ms": 0.0025
+    },
+    "delete": {
+      "median_ms": 0.0209,
+      "q1_ms": 0.0207,
+      "q3_ms": 0.0225,
+      "iqr_ms": 0.0017,
+      "mean_ms": 0.0216,
+      "stdev_ms": 0.0014
+    },
+    "structural_metric_mean": 0.46
+  },
+  {
+    "structure": "HashTable",
+    "family": "uniform_random",
+    "n": 1000,
+    "insert": {
+      "median_ms": 1.0984,
+      "q1_ms": 1.0903,
+      "q3_ms": 1.1436,
+      "iqr_ms": 0.0533,
+      "mean_ms": 1.1335,
+      "stdev_ms": 0.0701
+    },
+    "search_hit": {
+      "median_ms": 0.016,
+      "q1_ms": 0.0157,
+      "q3_ms": 0.0161,
+      "iqr_ms": 0.0005,
+      "mean_ms": 0.016,
+      "stdev_ms": 0.0006
+    },
+    "search_miss": {
+      "median_ms": 0.0378,
+      "q1_ms": 0.0375,
+      "q3_ms": 0.0396,
+      "iqr_ms": 0.002,
+      "mean_ms": 0.0395,
+      "stdev_ms": 0.0033
+    },
+    "delete": {
+      "median_ms": 0.0221,
+      "q1_ms": 0.0215,
+      "q3_ms": 0.0235,
+      "iqr_ms": 0.002,
+      "mean_ms": 0.0244,
+      "stdev_ms": 0.0051
+    },
+    "structural_metric_mean": 0.46
+  },
+  {
+    "structure": "HashTable",
+    "family": "uniform_random",
+    "n": 2000,
+    "insert": {
+      "median_ms": 2.3521,
+      "q1_ms": 2.3233,
+      "q3_ms": 2.5456,
+      "iqr_ms": 0.2223,
+      "mean_ms": 2.5704,
+      "stdev_ms": 0.431
+    },
+    "search_hit": {
+      "median_ms": 0.0163,
+      "q1_ms": 0.0157,
+      "q3_ms": 0.0202,
+      "iqr_ms": 0.0045,
+      "mean_ms": 0.018,
+      "stdev_ms": 0.0033
+    },
+    "search_miss": {
+      "median_ms": 0.0391,
+      "q1_ms": 0.0383,
+      "q3_ms": 0.0458,
+      "iqr_ms": 0.0075,
+      "mean_ms": 0.0419,
+      "stdev_ms": 0.0048
+    },
+    "delete": {
+      "median_ms": 0.0235,
+      "q1_ms": 0.022,
+      "q3_ms": 0.0248,
+      "iqr_ms": 0.0027,
+      "mean_ms": 0.0238,
+      "stdev_ms": 0.002
+    },
+    "structural_metric_mean": 0.46
+  },
+  {
+    "structure": "HashTable",
+    "family": "uniform_random",
+    "n": 4000,
+    "insert": {
+      "median_ms": 5.0332,
+      "q1_ms": 5.0082,
+      "q3_ms": 5.3985,
+      "iqr_ms": 0.3903,
+      "mean_ms": 5.2235,
+      "stdev_ms": 0.3714
+    },
+    "search_hit": {
+      "median_ms": 0.0211,
+      "q1_ms": 0.0175,
+      "q3_ms": 0.0213,
+      "iqr_ms": 0.0038,
+      "mean_ms": 0.0194,
+      "stdev_ms": 0.0028
+    },
+    "search_miss": {
+      "median_ms": 0.0405,
+      "q1_ms": 0.04,
+      "q3_ms": 0.0423,
+      "iqr_ms": 0.0022,
+      "mean_ms": 0.0409,
+      "stdev_ms": 0.0016
+    },
+    "delete": {
+      "median_ms": 0.0225,
+      "q1_ms": 0.0222,
+      "q3_ms": 0.0231,
+      "iqr_ms": 0.0009,
+      "mean_ms": 0.0227,
+      "stdev_ms": 0.0007
+    },
+    "structural_metric_mean": 0.46
+  },
+  {
+    "structure": "BST",
+    "family": "uniform_random",
+    "n": 100,
+    "insert": {
+      "median_ms": 0.0462,
+      "q1_ms": 0.0455,
+      "q3_ms": 0.0473,
+      "iqr_ms": 0.0018,
+      "mean_ms": 0.0473,
+      "stdev_ms": 0.0028
+    },
+    "search_hit": {
+      "median_ms": 0.0282,
+      "q1_ms": 0.0275,
+      "q3_ms": 0.029,
+      "iqr_ms": 0.0015,
+      "mean_ms": 0.0281,
+      "stdev_ms": 0.0012
+    },
+    "search_miss": {
+      "median_ms": 0.0167,
+      "q1_ms": 0.0146,
+      "q3_ms": 0.0168,
+      "iqr_ms": 0.0023,
+      "mean_ms": 0.0167,
+      "stdev_ms": 0.0038
+    },
+    "delete": {
+      "median_ms": 0.0393,
+      "q1_ms": 0.0392,
+      "q3_ms": 0.0411,
+      "iqr_ms": 0.0019,
+      "mean_ms": 0.0412,
+      "stdev_ms": 0.0044
+    },
+    "structural_metric_mean": 13.6
+  },
+  {
+    "structure": "BST",
+    "family": "uniform_random",
+    "n": 500,
+    "insert": {
+      "median_ms": 0.2873,
+      "q1_ms": 0.2783,
+      "q3_ms": 0.2932,
+      "iqr_ms": 0.0148,
+      "mean_ms": 0.3235,
+      "stdev_ms": 0.0952
+    },
+    "search_hit": {
+      "median_ms": 0.0278,
+      "q1_ms": 0.0265,
+      "q3_ms": 0.0283,
+      "iqr_ms": 0.0018,
+      "mean_ms": 0.0277,
+      "stdev_ms": 0.0015
+    },
+    "search_miss": {
+      "median_ms": 0.0194,
+      "q1_ms": 0.017,
+      "q3_ms": 0.0213,
+      "iqr_ms": 0.0043,
+      "mean_ms": 0.0183,
+      "stdev_ms": 0.0036
+    },
+    "delete": {
+      "median_ms": 0.0494,
+      "q1_ms": 0.0484,
+      "q3_ms": 0.0496,
+      "iqr_ms": 0.0012,
+      "mean_ms": 0.049,
+      "stdev_ms": 0.0012
+    },
+    "structural_metric_mean": 20.4
+  },
+  {
+    "structure": "BST",
+    "family": "uniform_random",
+    "n": 1000,
+    "insert": {
+      "median_ms": 0.6401,
+      "q1_ms": 0.5758,
+      "q3_ms": 0.857,
+      "iqr_ms": 0.2812,
+      "mean_ms": 0.71,
+      "stdev_ms": 0.1585
+    },
+    "search_hit": {
+      "median_ms": 0.0284,
+      "q1_ms": 0.0266,
+      "q3_ms": 0.0296,
+      "iqr_ms": 0.003,
+      "mean_ms": 0.0285,
+      "stdev_ms": 0.0021
+    },
+    "search_miss": {
+      "median_ms": 0.0221,
+      "q1_ms": 0.0211,
+      "q3_ms": 0.0245,
+      "iqr_ms": 0.0034,
+      "mean_ms": 0.0211,
+      "stdev_ms": 0.0047
+    },
+    "delete": {
+      "median_ms": 0.0531,
+      "q1_ms": 0.0514,
+      "q3_ms": 0.0538,
+      "iqr_ms": 0.0024,
+      "mean_ms": 0.0531,
+      "stdev_ms": 0.0024
+    },
+    "structural_metric_mean": 22.6
+  },
+  {
+    "structure": "BST",
+    "family": "uniform_random",
+    "n": 2000,
+    "insert": {
+      "median_ms": 1.3774,
+      "q1_ms": 1.3713,
+      "q3_ms": 1.4529,
+      "iqr_ms": 0.0815,
+      "mean_ms": 1.4396,
+      "stdev_ms": 0.1146
+    },
+    "search_hit": {
+      "median_ms": 0.0273,
+      "q1_ms": 0.0265,
+      "q3_ms": 0.0294,
+      "iqr_ms": 0.003,
+      "mean_ms": 0.0292,
+      "stdev_ms": 0.0044
+    },
+    "search_miss": {
+      "median_ms": 0.0214,
+      "q1_ms": 0.0203,
+      "q3_ms": 0.0239,
+      "iqr_ms": 0.0036,
+      "mean_ms": 0.0228,
+      "stdev_ms": 0.0051
+    },
+    "delete": {
+      "median_ms": 0.0532,
+      "q1_ms": 0.0523,
+      "q3_ms": 0.054,
+      "iqr_ms": 0.0017,
+      "mean_ms": 0.0544,
+      "stdev_ms": 0.0036
+    },
+    "structural_metric_mean": 24.8
+  },
+  {
+    "structure": "BST",
+    "family": "uniform_random",
+    "n": 4000,
+    "insert": {
+      "median_ms": 3.1692,
+      "q1_ms": 2.8834,
+      "q3_ms": 3.1825,
+      "iqr_ms": 0.2991,
+      "mean_ms": 3.3347,
+      "stdev_ms": 0.7497
+    },
+    "search_hit": {
+      "median_ms": 0.0308,
+      "q1_ms": 0.0298,
+      "q3_ms": 0.032,
+      "iqr_ms": 0.0022,
+      "mean_ms": 0.0386,
+      "stdev_ms": 0.0202
+    },
+    "search_miss": {
+      "median_ms": 0.0228,
+      "q1_ms": 0.0216,
+      "q3_ms": 0.0251,
+      "iqr_ms": 0.0035,
+      "mean_ms": 0.026,
+      "stdev_ms": 0.0093
+    },
+    "delete": {
+      "median_ms": 0.0599,
+      "q1_ms": 0.0597,
+      "q3_ms": 0.0604,
+      "iqr_ms": 0.0007,
+      "mean_ms": 0.0586,
+      "stdev_ms": 0.0034
+    },
+    "structural_metric_mean": 27
+  },
+  {
+    "structure": "HashTable",
+    "family": "sorted_adversarial_bst",
+    "n": 100,
+    "insert": {
+      "median_ms": 0.0714,
+      "q1_ms": 0.0708,
+      "q3_ms": 0.0739,
+      "iqr_ms": 0.0031,
+      "mean_ms": 0.0733,
+      "stdev_ms": 0.0038
+    },
+    "search_hit": {
+      "median_ms": 0.0127,
+      "q1_ms": 0.0122,
+      "q3_ms": 0.0127,
+      "iqr_ms": 0.0005,
+      "mean_ms": 0.0129,
+      "stdev_ms": 0.001
+    },
+    "search_miss": {
+      "median_ms": 0.037,
+      "q1_ms": 0.0365,
+      "q3_ms": 0.0376,
+      "iqr_ms": 0.0011,
+      "mean_ms": 0.0375,
+      "stdev_ms": 0.0017
+    },
+    "delete": {
+      "median_ms": 0.0185,
+      "q1_ms": 0.0183,
+      "q3_ms": 0.0185,
+      "iqr_ms": 0.0002,
+      "mean_ms": 0.0186,
+      "stdev_ms": 0.0005
+    },
+    "structural_metric_mean": 0.74
+  },
+  {
+    "structure": "HashTable",
+    "family": "sorted_adversarial_bst",
+    "n": 500,
+    "insert": {
+      "median_ms": 0.5024,
+      "q1_ms": 0.4887,
+      "q3_ms": 0.5128,
+      "iqr_ms": 0.024,
+      "mean_ms": 0.4992,
+      "stdev_ms": 0.0149
+    },
+    "search_hit": {
+      "median_ms": 0.013,
+      "q1_ms": 0.0127,
+      "q3_ms": 0.0135,
+      "iqr_ms": 0.0008,
+      "mean_ms": 0.0133,
+      "stdev_ms": 0.0008
+    },
+    "search_miss": {
+      "median_ms": 0.0363,
+      "q1_ms": 0.0355,
+      "q3_ms": 0.0377,
+      "iqr_ms": 0.0022,
+      "mean_ms": 0.0371,
+      "stdev_ms": 0.0021
+    },
+    "delete": {
+      "median_ms": 0.0187,
+      "q1_ms": 0.0185,
+      "q3_ms": 0.0197,
+      "iqr_ms": 0.0013,
+      "mean_ms": 0.0191,
+      "stdev_ms": 0.0008
+    },
+    "structural_metric_mean": 0.46
+  },
+  {
+    "structure": "HashTable",
+    "family": "sorted_adversarial_bst",
+    "n": 1000,
+    "insert": {
+      "median_ms": 0.9839,
+      "q1_ms": 0.9802,
+      "q3_ms": 0.9931,
+      "iqr_ms": 0.0129,
+      "mean_ms": 0.9855,
+      "stdev_ms": 0.0092
+    },
+    "search_hit": {
+      "median_ms": 0.0127,
+      "q1_ms": 0.0127,
+      "q3_ms": 0.0128,
+      "iqr_ms": 0.0001,
+      "mean_ms": 0.0129,
+      "stdev_ms": 0.0005
+    },
+    "search_miss": {
+      "median_ms": 0.0364,
+      "q1_ms": 0.0359,
+      "q3_ms": 0.0367,
+      "iqr_ms": 0.0008,
+      "mean_ms": 0.0371,
+      "stdev_ms": 0.0022
+    },
+    "delete": {
+      "median_ms": 0.0184,
+      "q1_ms": 0.0183,
+      "q3_ms": 0.0185,
+      "iqr_ms": 0.0002,
+      "mean_ms": 0.0187,
+      "stdev_ms": 0.0007
+    },
+    "structural_metric_mean": 0.46
+  },
+  {
+    "structure": "HashTable",
+    "family": "sorted_adversarial_bst",
+    "n": 2000,
+    "insert": {
+      "median_ms": 2.0913,
+      "q1_ms": 2.0803,
+      "q3_ms": 2.1322,
+      "iqr_ms": 0.052,
+      "mean_ms": 2.5851,
+      "stdev_ms": 1.1017
+    },
+    "search_hit": {
+      "median_ms": 0.0127,
+      "q1_ms": 0.0126,
+      "q3_ms": 0.0128,
+      "iqr_ms": 0.0002,
+      "mean_ms": 0.013,
+      "stdev_ms": 0.0006
+    },
+    "search_miss": {
+      "median_ms": 0.0371,
+      "q1_ms": 0.0368,
+      "q3_ms": 0.0412,
+      "iqr_ms": 0.0045,
+      "mean_ms": 0.0392,
+      "stdev_ms": 0.004
+    },
+    "delete": {
+      "median_ms": 0.0195,
+      "q1_ms": 0.0192,
+      "q3_ms": 0.0197,
+      "iqr_ms": 0.0005,
+      "mean_ms": 0.0196,
+      "stdev_ms": 0.0006
+    },
+    "structural_metric_mean": 0.46
+  },
+  {
+    "structure": "HashTable",
+    "family": "sorted_adversarial_bst",
+    "n": 4000,
+    "insert": {
+      "median_ms": 4.2761,
+      "q1_ms": 4.275,
+      "q3_ms": 4.278,
+      "iqr_ms": 0.003,
+      "mean_ms": 4.2806,
+      "stdev_ms": 0.0255
+    },
+    "search_hit": {
+      "median_ms": 0.0128,
+      "q1_ms": 0.0127,
+      "q3_ms": 0.0129,
+      "iqr_ms": 0.0002,
+      "mean_ms": 0.0128,
+      "stdev_ms": 0.0002
+    },
+    "search_miss": {
+      "median_ms": 0.0364,
+      "q1_ms": 0.0364,
+      "q3_ms": 0.0365,
+      "iqr_ms": 0.0001,
+      "mean_ms": 0.0364,
+      "stdev_ms": 0.0001
+    },
+    "delete": {
+      "median_ms": 0.0191,
+      "q1_ms": 0.0187,
+      "q3_ms": 0.0193,
+      "iqr_ms": 0.0006,
+      "mean_ms": 0.0191,
+      "stdev_ms": 0.0004
+    },
+    "structural_metric_mean": 0.46
+  },
+  {
+    "structure": "BST",
+    "family": "sorted_adversarial_bst",
+    "n": 100,
+    "insert": {
+      "median_ms": 0.1379,
+      "q1_ms": 0.1365,
+      "q3_ms": 0.145,
+      "iqr_ms": 0.0085,
+      "mean_ms": 0.1402,
+      "stdev_ms": 0.0054
+    },
+    "search_hit": {
+      "median_ms": 0.1073,
+      "q1_ms": 0.1068,
+      "q3_ms": 0.1075,
+      "iqr_ms": 0.0007,
+      "mean_ms": 0.1076,
+      "stdev_ms": 0.0013
+    },
+    "search_miss": {
+      "median_ms": 0.0083,
+      "q1_ms": 0.0082,
+      "q3_ms": 0.0084,
+      "iqr_ms": 0.0002,
+      "mean_ms": 0.0084,
+      "stdev_ms": 0.0002
+    },
+    "delete": {
+      "median_ms": 0.0208,
+      "q1_ms": 0.0206,
+      "q3_ms": 0.0208,
+      "iqr_ms": 0.0002,
+      "mean_ms": 0.0209,
+      "stdev_ms": 0.0005
+    },
+    "structural_metric_mean": 100
+  },
+  {
+    "structure": "BST",
+    "family": "sorted_adversarial_bst",
+    "n": 500,
+    "insert": {
+      "median_ms": 2.9053,
+      "q1_ms": 2.8954,
+      "q3_ms": 2.939,
+      "iqr_ms": 0.0437,
+      "mean_ms": 2.9617,
+      "stdev_ms": 0.1214
+    },
+    "search_hit": {
+      "median_ms": 0.1085,
+      "q1_ms": 0.1078,
+      "q3_ms": 0.1098,
+      "iqr_ms": 0.002,
+      "mean_ms": 0.1089,
+      "stdev_ms": 0.0013
+    },
+    "search_miss": {
+      "median_ms": 0.0083,
+      "q1_ms": 0.0083,
+      "q3_ms": 0.0084,
+      "iqr_ms": 0.0001,
+      "mean_ms": 0.0083,
+      "stdev_ms": 0.0001
+    },
+    "delete": {
+      "median_ms": 0.0207,
+      "q1_ms": 0.0205,
+      "q3_ms": 0.0209,
+      "iqr_ms": 0.0003,
+      "mean_ms": 0.0208,
+      "stdev_ms": 0.0004
+    },
+    "structural_metric_mean": 500
+  },
+  {
+    "structure": "BST",
+    "family": "sorted_adversarial_bst",
+    "n": 1000,
+    "insert": {
+      "median_ms": 11.9408,
+      "q1_ms": 11.7752,
+      "q3_ms": 11.9477,
+      "iqr_ms": 0.1725,
+      "mean_ms": 11.8623,
+      "stdev_ms": 0.1279
+    },
+    "search_hit": {
+      "median_ms": 0.1184,
+      "q1_ms": 0.1138,
+      "q3_ms": 0.1192,
+      "iqr_ms": 0.0054,
+      "mean_ms": 0.1196,
+      "stdev_ms": 0.0099
+    },
+    "search_miss": {
+      "median_ms": 0.0089,
+      "q1_ms": 0.0086,
+      "q3_ms": 0.0091,
+      "iqr_ms": 0.0005,
+      "mean_ms": 0.0089,
+      "stdev_ms": 0.0003
+    },
+    "delete": {
+      "median_ms": 0.0224,
+      "q1_ms": 0.0217,
+      "q3_ms": 0.0234,
+      "iqr_ms": 0.0016,
+      "mean_ms": 0.0227,
+      "stdev_ms": 0.0011
+    },
+    "structural_metric_mean": 1000
+  },
+  {
+    "structure": "BST",
+    "family": "sorted_adversarial_bst",
+    "n": 2000,
+    "insert": {
+      "median_ms": 47.943,
+      "q1_ms": 47.1487,
+      "q3_ms": 49.5772,
+      "iqr_ms": 2.4285,
+      "mean_ms": 48.4216,
+      "stdev_ms": 1.6205
+    },
+    "search_hit": {
+      "median_ms": 0.1268,
+      "q1_ms": 0.1229,
+      "q3_ms": 0.1278,
+      "iqr_ms": 0.005,
+      "mean_ms": 0.1249,
+      "stdev_ms": 0.0065
+    },
+    "search_miss": {
+      "median_ms": 0.0088,
+      "q1_ms": 0.0087,
+      "q3_ms": 0.0091,
+      "iqr_ms": 0.0003,
+      "mean_ms": 0.009,
+      "stdev_ms": 0.0006
+    },
+    "delete": {
+      "median_ms": 0.0273,
+      "q1_ms": 0.0252,
+      "q3_ms": 0.0275,
+      "iqr_ms": 0.0023,
+      "mean_ms": 0.0269,
+      "stdev_ms": 0.0019
+    },
+    "structural_metric_mean": 2000
+  },
+  {
+    "structure": "BST",
+    "family": "sorted_adversarial_bst",
+    "n": 4000,
+    "insert": {
+      "median_ms": 192.7502,
+      "q1_ms": 191.4181,
+      "q3_ms": 193.3996,
+      "iqr_ms": 1.9815,
+      "mean_ms": 192.7186,
+      "stdev_ms": 2.0431
+    },
+    "search_hit": {
+      "median_ms": 0.115,
+      "q1_ms": 0.1132,
+      "q3_ms": 0.1217,
+      "iqr_ms": 0.0085,
+      "mean_ms": 0.1171,
+      "stdev_ms": 0.0049
+    },
+    "search_miss": {
+      "median_ms": 0.0089,
+      "q1_ms": 0.0089,
+      "q3_ms": 0.011,
+      "iqr_ms": 0.0022,
+      "mean_ms": 0.0099,
+      "stdev_ms": 0.0015
+    },
+    "delete": {
+      "median_ms": 0.0237,
+      "q1_ms": 0.0237,
+      "q3_ms": 0.024,
+      "iqr_ms": 0.0003,
+      "mean_ms": 0.0243,
+      "stdev_ms": 0.0012
+    },
+    "structural_metric_mean": 4000
+  },
+  {
+    "structure": "HashTable",
+    "family": "collision_adversarial_hash",
+    "n": 100,
+    "insert": {
+      "median_ms": 0.0738,
+      "q1_ms": 0.0737,
+      "q3_ms": 0.0743,
+      "iqr_ms": 0.0007,
+      "mean_ms": 0.075,
+      "stdev_ms": 0.0026
+    },
+    "search_hit": {
+      "median_ms": 0.0126,
+      "q1_ms": 0.0126,
+      "q3_ms": 0.0127,
+      "iqr_ms": 0.0001,
+      "mean_ms": 0.0127,
+      "stdev_ms": 0.0003
+    },
+    "search_miss": {
+      "median_ms": 0.0372,
+      "q1_ms": 0.0369,
+      "q3_ms": 0.0373,
+      "iqr_ms": 0.0004,
+      "mean_ms": 0.0375,
+      "stdev_ms": 0.0011
+    },
+    "delete": {
+      "median_ms": 0.0185,
+      "q1_ms": 0.0185,
+      "q3_ms": 0.0188,
+      "iqr_ms": 0.0004,
+      "mean_ms": 0.0187,
+      "stdev_ms": 0.0004
+    },
+    "structural_metric_mean": 0.74
+  },
+  {
+    "structure": "HashTable",
+    "family": "collision_adversarial_hash",
+    "n": 500,
+    "insert": {
+      "median_ms": 0.4998,
+      "q1_ms": 0.4937,
+      "q3_ms": 0.502,
+      "iqr_ms": 0.0083,
+      "mean_ms": 0.4993,
+      "stdev_ms": 0.0062
+    },
+    "search_hit": {
+      "median_ms": 0.0128,
+      "q1_ms": 0.0128,
+      "q3_ms": 0.0129,
+      "iqr_ms": 0.0001,
+      "mean_ms": 0.0129,
+      "stdev_ms": 0.0002
+    },
+    "search_miss": {
+      "median_ms": 0.0366,
+      "q1_ms": 0.0364,
+      "q3_ms": 0.0372,
+      "iqr_ms": 0.0007,
+      "mean_ms": 0.0368,
+      "stdev_ms": 0.0004
+    },
+    "delete": {
+      "median_ms": 0.0187,
+      "q1_ms": 0.0187,
+      "q3_ms": 0.0188,
+      "iqr_ms": 0.0001,
+      "mean_ms": 0.0188,
+      "stdev_ms": 0.0002
+    },
+    "structural_metric_mean": 0.46
+  },
+  {
+    "structure": "HashTable",
+    "family": "collision_adversarial_hash",
+    "n": 1000,
+    "insert": {
+      "median_ms": 1.0233,
+      "q1_ms": 1.0122,
+      "q3_ms": 1.0258,
+      "iqr_ms": 0.0137,
+      "mean_ms": 1.0385,
+      "stdev_ms": 0.0527
+    },
+    "search_hit": {
+      "median_ms": 0.013,
+      "q1_ms": 0.013,
+      "q3_ms": 0.0133,
+      "iqr_ms": 0.0003,
+      "mean_ms": 0.0147,
+      "stdev_ms": 0.0036
+    },
+    "search_miss": {
+      "median_ms": 0.0381,
+      "q1_ms": 0.038,
+      "q3_ms": 0.0386,
+      "iqr_ms": 0.0005,
+      "mean_ms": 0.0386,
+      "stdev_ms": 0.0012
+    },
+    "delete": {
+      "median_ms": 0.0192,
+      "q1_ms": 0.019,
+      "q3_ms": 0.0193,
+      "iqr_ms": 0.0003,
+      "mean_ms": 0.0193,
+      "stdev_ms": 0.0004
+    },
+    "structural_metric_mean": 0.46
+  },
+  {
+    "structure": "HashTable",
+    "family": "collision_adversarial_hash",
+    "n": 2000,
+    "insert": {
+      "median_ms": 2.1193,
+      "q1_ms": 2.1131,
+      "q3_ms": 2.1518,
+      "iqr_ms": 0.0386,
+      "mean_ms": 2.7096,
+      "stdev_ms": 1.3134
+    },
+    "search_hit": {
+      "median_ms": 0.013,
+      "q1_ms": 0.013,
+      "q3_ms": 0.013,
+      "iqr_ms": 0.0001,
+      "mean_ms": 0.0132,
+      "stdev_ms": 0.0006
+    },
+    "search_miss": {
+      "median_ms": 0.0378,
+      "q1_ms": 0.0377,
+      "q3_ms": 0.0382,
+      "iqr_ms": 0.0005,
+      "mean_ms": 0.0381,
+      "stdev_ms": 0.0006
+    },
+    "delete": {
+      "median_ms": 0.02,
+      "q1_ms": 0.0194,
+      "q3_ms": 0.0205,
+      "iqr_ms": 0.0011,
+      "mean_ms": 0.0203,
+      "stdev_ms": 0.0013
+    },
+    "structural_metric_mean": 0.46
+  },
+  {
+    "structure": "HashTable",
+    "family": "collision_adversarial_hash",
+    "n": 4000,
+    "insert": {
+      "median_ms": 4.3874,
+      "q1_ms": 4.3686,
+      "q3_ms": 4.451,
+      "iqr_ms": 0.0824,
+      "mean_ms": 4.4097,
+      "stdev_ms": 0.0593
+    },
+    "search_hit": {
+      "median_ms": 0.013,
+      "q1_ms": 0.013,
+      "q3_ms": 0.0136,
+      "iqr_ms": 0.0007,
+      "mean_ms": 0.0135,
+      "stdev_ms": 0.0009
+    },
+    "search_miss": {
+      "median_ms": 0.0375,
+      "q1_ms": 0.0375,
+      "q3_ms": 0.0393,
+      "iqr_ms": 0.0018,
+      "mean_ms": 0.0386,
+      "stdev_ms": 0.0017
+    },
+    "delete": {
+      "median_ms": 0.0199,
+      "q1_ms": 0.0198,
+      "q3_ms": 0.02,
+      "iqr_ms": 0.0002,
+      "mean_ms": 0.0199,
+      "stdev_ms": 0.0002
+    },
+    "structural_metric_mean": 0.46
+  },
+  {
+    "structure": "BST",
+    "family": "collision_adversarial_hash",
+    "n": 100,
+    "insert": {
+      "median_ms": 0.1364,
+      "q1_ms": 0.1357,
+      "q3_ms": 0.1372,
+      "iqr_ms": 0.0014,
+      "mean_ms": 0.1368,
+      "stdev_ms": 0.0016
+    },
+    "search_hit": {
+      "median_ms": 0.1088,
+      "q1_ms": 0.1085,
+      "q3_ms": 0.1096,
+      "iqr_ms": 0.0011,
+      "mean_ms": 0.1092,
+      "stdev_ms": 0.001
+    },
+    "search_miss": {
+      "median_ms": 0.0085,
+      "q1_ms": 0.0082,
+      "q3_ms": 0.0085,
+      "iqr_ms": 0.0003,
+      "mean_ms": 0.0084,
+      "stdev_ms": 0.0002
+    },
+    "delete": {
+      "median_ms": 0.0206,
+      "q1_ms": 0.0205,
+      "q3_ms": 0.0213,
+      "iqr_ms": 0.0007,
+      "mean_ms": 0.021,
+      "stdev_ms": 0.0006
+    },
+    "structural_metric_mean": 100
+  },
+  {
+    "structure": "BST",
+    "family": "collision_adversarial_hash",
+    "n": 500,
+    "insert": {
+      "median_ms": 2.9883,
+      "q1_ms": 2.9835,
+      "q3_ms": 3.0554,
+      "iqr_ms": 0.0719,
+      "mean_ms": 3.0729,
+      "stdev_ms": 0.1626
+    },
+    "search_hit": {
+      "median_ms": 0.1092,
+      "q1_ms": 0.1088,
+      "q3_ms": 0.1095,
+      "iqr_ms": 0.0006,
+      "mean_ms": 0.1092,
+      "stdev_ms": 0.0007
+    },
+    "search_miss": {
+      "median_ms": 0.0085,
+      "q1_ms": 0.0084,
+      "q3_ms": 0.0085,
+      "iqr_ms": 0.0001,
+      "mean_ms": 0.0091,
+      "stdev_ms": 0.0014
+    },
+    "delete": {
+      "median_ms": 0.021,
+      "q1_ms": 0.021,
+      "q3_ms": 0.021,
+      "iqr_ms": 0.0,
+      "mean_ms": 0.0211,
+      "stdev_ms": 0.0003
+    },
+    "structural_metric_mean": 500
+  },
+  {
+    "structure": "BST",
+    "family": "collision_adversarial_hash",
+    "n": 1000,
+    "insert": {
+      "median_ms": 12.2246,
+      "q1_ms": 12.1862,
+      "q3_ms": 12.2845,
+      "iqr_ms": 0.0983,
+      "mean_ms": 12.2751,
+      "stdev_ms": 0.2026
+    },
+    "search_hit": {
+      "median_ms": 0.1137,
+      "q1_ms": 0.1089,
+      "q3_ms": 0.115,
+      "iqr_ms": 0.0061,
+      "mean_ms": 0.113,
+      "stdev_ms": 0.0042
+    },
+    "search_miss": {
+      "median_ms": 0.0085,
+      "q1_ms": 0.0083,
+      "q3_ms": 0.0088,
+      "iqr_ms": 0.0005,
+      "mean_ms": 0.0127,
+      "stdev_ms": 0.0095
+    },
+    "delete": {
+      "median_ms": 0.0212,
+      "q1_ms": 0.0211,
+      "q3_ms": 0.0215,
+      "iqr_ms": 0.0004,
+      "mean_ms": 0.0218,
+      "stdev_ms": 0.0012
+    },
+    "structural_metric_mean": 1000
+  },
+  {
+    "structure": "BST",
+    "family": "collision_adversarial_hash",
+    "n": 2000,
+    "insert": {
+      "median_ms": 49.2323,
+      "q1_ms": 48.8822,
+      "q3_ms": 49.3915,
+      "iqr_ms": 0.5093,
+      "mean_ms": 49.389,
+      "stdev_ms": 0.7678
+    },
+    "search_hit": {
+      "median_ms": 0.1185,
+      "q1_ms": 0.1163,
+      "q3_ms": 0.1216,
+      "iqr_ms": 0.0052,
+      "mean_ms": 0.1194,
+      "stdev_ms": 0.0048
+    },
+    "search_miss": {
+      "median_ms": 0.0088,
+      "q1_ms": 0.0087,
+      "q3_ms": 0.0096,
+      "iqr_ms": 0.0009,
+      "mean_ms": 0.0091,
+      "stdev_ms": 0.0007
+    },
+    "delete": {
+      "median_ms": 0.0246,
+      "q1_ms": 0.0236,
+      "q3_ms": 0.025,
+      "iqr_ms": 0.0015,
+      "mean_ms": 0.0244,
+      "stdev_ms": 0.0009
+    },
+    "structural_metric_mean": 2000
+  },
+  {
+    "structure": "BST",
+    "family": "collision_adversarial_hash",
+    "n": 4000,
+    "insert": {
+      "median_ms": 196.4956,
+      "q1_ms": 194.034,
+      "q3_ms": 197.8954,
+      "iqr_ms": 3.8614,
+      "mean_ms": 195.8822,
+      "stdev_ms": 2.3926
+    },
+    "search_hit": {
+      "median_ms": 0.1162,
+      "q1_ms": 0.1143,
+      "q3_ms": 0.1165,
+      "iqr_ms": 0.0022,
+      "mean_ms": 0.1247,
+      "stdev_ms": 0.0218
+    },
+    "search_miss": {
+      "median_ms": 0.0087,
+      "q1_ms": 0.0086,
+      "q3_ms": 0.009,
+      "iqr_ms": 0.0004,
+      "mean_ms": 0.0096,
+      "stdev_ms": 0.0021
+    },
+    "delete": {
+      "median_ms": 0.0242,
+      "q1_ms": 0.0241,
+      "q3_ms": 0.0242,
+      "iqr_ms": 0.0002,
+      "mean_ms": 0.0241,
+      "stdev_ms": 0.0002
+    },
+    "structural_metric_mean": 4000
+  }
+]

@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auditor Algorítmico Híbrido - Propuesta 1: Interstellar Dark</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // Interstellar Dark Palette
+                        'space': '#030712',           // Deep space black
+                        'space-elevated': '#0a0f1f',  // Elevated surfaces
+                        'space-card': '#111827',      // Card backgrounds
+                        'space-border': '#1e293b',    // Borders
+                        'nebula-cyan': '#06b6d4',     // Primary accent - cyan
+                        'nebula-cyan-glow': '#22d3ee', // Glow variant
+                        'nebula-violet': '#8b5cf6',   // Secondary accent - violet
+                        'nebula-violet-glow': '#a78bfa', // Glow variant
+                        'nebula-rose': '#f43f5e',     // Alert/danger - rose
+                        'nebula-amber': '#fbbf24',    // Warning - amber
+                        'nebula-emerald': '#34d399',  // Success - emerald
+                        'starlight': '#f8fafc',       // Primary text
+                        'starlight-dim': '#94a3b8',   // Secondary text
+                        'starlight-muted': '#64748b', // Muted text
+                    },
+                    fontFamily: {
+                        'display': ['Space Grotesk', 'sans-serif'],
+                        'mono': ['JetBrains Mono', 'monospace'],
+                    },
+                    boxShadow: {
+                        'glow-cyan': '0 0 20px rgba(6, 182, 212, 0.3), 0 0 40px rgba(6, 182, 212, 0.15)',
+                        'glow-violet': '0 0 20px rgba(139, 92, 246, 0.3), 0 0 40px rgba(139, 92, 246, 0.15)',
+                        'glow-rose': '0 0 20px rgba(244, 63, 94, 0.3), 0 0 40px rgba(244, 63, 94, 0.15)',
+                        'inner-glow': 'inset 0 1px 0 rgba(255,255,255,0.05)',
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                        'mesh-gradient': 'linear-gradient(135deg, #030712 0%, #111827 50%, #0a0f1f 100%)',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'scanline': 'scanline 8s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        scanline: {
+                            '0%': { transform: 'translateY(-100%)' },
+                            '100%': { transform: 'translateY(100vh)' },
+                        },
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg: #030712;
+            --fg: #f8fafc;
+            --muted: #64748b;
+            --accent: #06b6d4;
+            --accent-2: #8b5cf6;
+        }
+
+        * { scrollbar-width: thin; scrollbar-color: #1e293b #030712; }
+        *::-webkit-scrollbar { width: 8px; height: 8px; }
+        *::-webkit-scrollbar-track { background: #030712; }
+        *::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+        *::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+        body { background: var(--bg); color: var(--fg); font-family: 'Space Grotesk', sans-serif; }
+
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+        .mesh-bg {
+            background:
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(6, 182, 212, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse 60% 40% at 80% 100%, rgba(139, 92, 246, 0.12) 0%, transparent 50%),
+                radial-gradient(ellipse 40% 30% at 10% 80%, rgba(244, 63, 94, 0.08) 0%, transparent 50%),
+                #030712;
+        }
+
+        .scanline-overlay::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(255,255,255,0.003) 0px,
+                rgba(255,255,255,0.003) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.4;
+            animation: scanline 8s linear infinite;
+        }
+
+        .card-glass {
+            background: rgba(17, 24, 39, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(30, 41, 59, 0.6);
+            box-shadow:
+                0 4px 24px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255,255,255,0.03);
+        }
+
+        .card-glow-cyan:hover { box-shadow: 0 0 30px rgba(6, 182, 212, 0.2), 0 4px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.03); }
+        .card-glow-violet:hover { box-shadow: 0 0 30px rgba(139, 92, 246, 0.2), 0 4px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.03); }
+        .card-glow-rose:hover { box-shadow: 0 0 30px rgba(244, 63, 94, 0.2), 0 4px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.03); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+            transition: all 0.2s ease;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #22d3ee 0%, #06b6d4 100%);
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+            transform: translateY(-1px);
+        }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
+            border: 1px solid #334155;
+            transition: all 0.2s ease;
+        }
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #475569 0%, #334155 100%);
+            border-color: #475569;
+            transform: translateY(-1px);
+        }
+
+        .input-field {
+            background: rgba(3, 7, 18, 0.8);
+            border: 1px solid #1e293b;
+            transition: all 0.2s ease;
+        }
+        .input-field:focus {
+            border-color: #06b6d4;
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15);
+            outline: none;
+        }
+
+        .nav-link {
+            color: #94a3b8;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #06b6d4, #8b5cf6);
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover, .nav-link.active { color: #f8fafc; }
+        .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+
+        .activity-node {
+            transition: all 0.3s ease;
+        }
+        .activity-node.active {
+            animation: pulse-ring 1.5s ease-out infinite;
+        }
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.6); }
+            70% { box-shadow: 0 0 0 12px rgba(6, 182, 212, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0); }
+        }
+        .activity-node.running { box-shadow: 0 0 16px rgba(52, 211, 153, 0.5); }
+        .activity-node.complete { box-shadow: 0 0 16px rgba(139, 92, 246, 0.5); }
+        .activity-node.error { box-shadow: 0 0 16px rgba(244, 63, 94, 0.5); }
+
+        .log-entry {
+            border-left: 2px solid transparent;
+            transition: all 0.15s ease;
+            animation: slideIn 0.3s ease-out;
+        }
+        .log-entry:hover { border-left-color: #06b6d4; background: rgba(6, 182, 212, 0.05); }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+
+        .status-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            animation: status-pulse 2s ease-in-out infinite;
+        }
+        .status-dot.running { background: #34d399; box-shadow: 0 0 8px #34d399; }
+        .status-dot.pending { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; animation: status-pulse 1s ease-in-out infinite; }
+        .status-dot.complete { background: #8b5cf6; box-shadow: 0 0 8px #8b5cf6; }
+        .status-dot.error { background: #f43f5e; box-shadow: 0 0 8px #f43f5e; }
+        .status-dot.idle { background: #64748b; animation: none; }
+        @keyframes status-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        .detection-badge {
+            font-size: 0.625rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: 0.125rem 0.5rem;
+            border-radius: 9999px;
+        }
+        .badge-vp { background: rgba(52, 211, 153, 0.2); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.3); }
+        .badge-fp { background: rgba(244, 63, 94, 0.2); color: #f43f5e; border: 1px solid rgba(244, 63, 94, 0.3); }
+        .badge-fn { background: rgba(251, 191, 36, 0.2); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.3); }
+        .badge-vn { background: rgba(6, 182, 212, 0.2); color: #06b6d4; border: 1px solid rgba(6, 182, 212, 0.3); }
+
+        .sidebar-collapse { transition: width 0.3s ease, opacity 0.2s ease; }
+        .sidebar-collapsed .sidebar-label { opacity: 0; pointer-events: none; width: 0; }
+        .sidebar-collapsed .sidebar-icon { margin: 0 auto; }
+
+        .route-view { display: none; }
+        .route-view.active { display: block; animation: fadeIn 0.25s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+        .mermaid { background: transparent !important; }
+
+        @media (max-width: 1024px) {
+            .sidebar-collapsed { width: 64px !important; }
+            .main-content { flex: 1; }
+        }
+        @media (max-width: 768px) {
+            .activity-grid { grid-template-columns: 1fr !important; }
+            .logs-panel { height: 300px !important; }
+        }
+
+        .focus-ring:focus-visible { outline: 2px solid #06b6d4; outline-offset: 2px; }
+    </style>
+</head>
+<body class="min-h-screen mesh-bg scanline-overlay">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="sidebar-collapse w-64 flex-shrink-0 flex flex-col card-glass border-r border-space-border bg-space-elevated/80">
+            <!-- Logo/Brand -->
+            <div class="p-5 border-b border-space-border flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-nebula-cyan to-nebula-violet flex items-center justify-center shadow-glow-cyan">
+                    <svg class="w-6 h-6 text-space" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l4-4m-4 4l-4-4M21 12H3m12 5v.01m-12 0v.01M3 12h.01"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-semibold text-starlight text-sm">Auditor Híbrido</h1>
+                    <p class="font-mono text-[10px] text-starlight-muted tracking-widest uppercase">GEE + LLM Pipeline</p>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 p-4 space-y-1 overflow-y-auto" role="navigation" aria-label="Navegación principal">
+                <button class="nav-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl focus-ring active" data-route="dashboard" aria-current="page">
+                    <span class="sidebar-icon flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+                            <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+                        </svg>
+                    </span>
+                    <span class="sidebar-label font-medium">Dashboard</span>
+                </button>
+                <button class="nav-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl focus-ring" data-route="audit">
+                    <span class="sidebar-icon flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                    </span>
+                    <span class="sidebar-label font-medium">Nueva Auditoría</span>
+                </button>
+                <button class="nav-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl focus-ring" data-route="activity">
+                    <span class="sidebar-icon flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                    </span>
+                    <span class="sidebar-label font-medium">Actividad Agéntica</span>
+                    <span class="ml-auto w-2 h-2 rounded-full status-dot running" aria-label="Activo"></span>
+                </button>
+                <button class="nav-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl focus-ring" data-route="history">
+                    <span class="sidebar-icon flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </span>
+                    <span class="sidebar-label font-medium">Historial</span>
+                </button>
+                <button class="nav-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl focus-ring" data-route="settings">
+                    <span class="sidebar-icon flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+                        </svg>
+                    </span>
+                    <span class="sidebar-label font-medium">Configuración</span>
+                </button>
+            </nav>
+
+            <!-- Collapse Toggle -->
+            <button id="sidebar-toggle" class="mx-4 mb-4 p-2 rounded-xl card-glass hover:bg-space-card focus-ring flex items-center justify-center" aria-label="Colapsar sidebar">
+                <svg id="sidebar-toggle-icon" class="w-5 h-5 text-starlight-dim" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </button>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content flex-1 flex flex-col overflow-hidden">
+            <!-- Top Bar -->
+            <header class="h-16 flex-shrink-0 card-glass border-b border-space-border bg-space-elevated/60 backdrop-blur-xl flex items-center justify-between px-6">
+                <div class="flex items-center gap-4">
+                    <h2 id="view-title" class="font-display font-semibold text-lg text-starlight">Dashboard</h2>
+                    <div class="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-space-card border border-space-border">
+                        <span class="status-dot running" id="system-status"></span>
+                        <span class="font-mono text-xs text-starlight-dim" id="system-status-text">Sistema Operativo</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="relative">
+                        <select id="theme-select" class="input-field appearance-none pr-10 py-2 px-3 rounded-xl text-sm font-mono focus-ring bg-space-card border-space-border" aria-label="Seleccionar tema">
+                            <option value="dark">Interstellar Dark</option>
+                            <option value="nebula">Nebula Violet</option>
+                            <option value="cosmic">Cosmic Rose</option>
+                        </select>
+                        <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-starlight-muted pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    </div>
+                    <button class="p-2 rounded-xl card-glass hover:bg-space-card focus-ring transition-colors" aria-label="Notificaciones">
+                        <svg class="w-5 h-5 text-starlight-dim" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Route Views -->
+            <div class="flex-1 overflow-auto p-6 space-y-6" id="app-content">
+                <!-- DASHBOARD VIEW -->
+                <section id="view-dashboard" class="route-view active" role="region" aria-label="Dashboard">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                        <!-- Stat Cards -->
+                        <article class="card-glass p-5 card-glow-cyan relative overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-br from-nebula-cyan/10 to-transparent opacity-0 hover:opacity-100 transition-opacity"></div>
+                            <div class="relative flex items-start justify-between">
+                                <div>
+                                    <p class="font-mono text-xs text-starlight-muted uppercase tracking-wider mb-1">Auditorías Hoy</p>
+                                    <p class="font-display font-bold text-3xl text-starlight" id="stat-audits">24</p>
+                                    <p class="font-mono text-xs text-nebula-emerald mt-1 flex items-center gap-1">+12% vs ayer</p>
+                                </div>
+                                <div class="w-12 h-12 rounded-xl bg-nebula-cyan/20 flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-nebula-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                                </div>
+                            </div>
+                        </article>
+                        <article class="card-glass p-5 card-glow-violet relative overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-br from-nebula-violet/10 to-transparent opacity-0 hover:opacity-100 transition-opacity"></div>
+                            <div class="relative flex items-start justify-between">
+                                <div>
+                                    <p class="font-mono text-xs text-starlight-muted uppercase tracking-wider mb-1">Mutantes Detectados</p>
+                                    <p class="font-display font-bold text-3xl text-starlight" id="stat-mutants">6/6</p>
+                                    <p class="font-mono text-xs text-nebula-violet mt-1">100% Detección</p>
+                                </div>
+                                <div class="w-12 h-12 rounded-xl bg-nebula-violet/20 flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-nebula-violet" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                </div>
+                            </div>
+                        </article>
+                        <article class="card-glass p-5 card-glow-cyan relative overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-br from-nebula-cyan/10 to-transparent opacity-0 hover:opacity-100 transition-opacity"></div>
+                            <div class="relative flex items-start justify-between">
+                                <div>
+                                    <p class="font-mono text-xs text-starlight-muted uppercase tracking-wider mb-1">Precisión Promedio</p>
+                                    <p class="font-display font-bold text-3xl text-starlight" id="stat-precision">94.2%</p>
+                                    <p class="font-mono text-xs text-nebula-emerald mt-1">VP: 8, FP: 0</p>
+                                </div>
+                                <div class="w-12 h-12 rounded-xl bg-nebula-cyan/20 flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-nebula-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                                </div>
+                            </div>
+                        </article>
+                        <article class="card-glass p-5 relative overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-br from-nebula-rose/10 to-transparent opacity-0 hover:opacity-100 transition-opacity"></div>
+                            <div class="relative flex items-start justify-between">
+                                <div>
+                                    <p class="font-mono text-xs text-starlight-muted uppercase tracking-wider mb-1">Latencia LLM (p95)</p>
+                                    <p class="font-display font-bold text-3xl text-starlight" id="stat-latency">1.8s</p>
+                                    <p class="font-mono text-xs text-nebula-amber mt-1">OmniRoute: auto</p>
+                                </div>
+                                <div class="w-12 h-12 rounded-xl bg-nebula-rose/20 flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-nebula-rose" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- Quick Actions & Recent Activity -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <article class="lg:col-span-2 card-glass p-5">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-display font-medium text-starlight">Actividad Reciente</h3>
+                                <button class="btn-secondary text-sm px-3 py-1.5" onclick="navigateTo('history')">Ver todo</button>
+                            </div>
+                            <div class="space-y-3" id="recent-activity">
+                                <div class="card-glass/50 p-4 rounded-xl border border-space-border flex items-center gap-4 hover:border-nebula-cyan/50 transition-colors">
+                                    <div class="w-10 h-10 rounded-lg bg-nebula-cyan/20 flex items-center justify-center flex-shrink-0">
+                                        <svg class="w-5 h-5 text-nebula-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="font-medium text-starlight truncate">Auditoría Hash Table - Mutante M2</p>
+                                        <p class="font-mono text-xs text-starlight-muted">Hace 5 min • VP: 2, FN: 0 • <span class="text-nebula-emerald">ACEPTADO</span></p>
+                                    </div>
+                                    <span class="detection-badge badge-vp">VP</span>
+                                </div>
+                                <div class="card-glass/50 p-4 rounded-xl border border-space-border flex items-center gap-4 hover:border-nebula-violet/50 transition-colors">
+                                    <div class="w-10 h-10 rounded-lg bg-nebula-violet/20 flex items-center justify-center flex-shrink-0">
+                                        <svg class="w-5 h-5 text-nebula-violet" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="font-medium text-starlight truncate">Especificación Formal Generada</p>
+                                        <p class="font-mono text-xs text-starlight-muted">Hace 12 min • 4 Invariantes • 3 Restricciones</p>
+                                    </div>
+                                    <span class="font-mono text-xs text-nebula-violet px-2 py-1 rounded bg-nebula-violet/10">LLM</span>
+                                </div>
+                                <div class="card-glass/50 p-4 rounded-xl border border-space-border flex items-center gap-4 hover:border-nebula-rose/50 transition-colors">
+                                    <div class="w-10 h-10 rounded-lg bg-nebula-rose/20 flex items-center justify-center flex-shrink-0">
+                                        <svg class="w-5 h-5 text-nebula-rose" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="font-medium text-starlight truncate">Análisis Causa Raíz - Rehash Loss</p>
+                                        <p class="font-mono text-xs text-starlight-muted">Hace 18 min • Confianza: 92% • Fix sugerido</p>
+                                    </div>
+                                    <span class="font-mono text-xs text-nebula-rose px-2 py-1 rounded bg-nebula-rose/10">Root Cause</span>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="card-glass p-5">
+                            <h3 class="font-display font-medium text-starlight mb-4">Acciones Rápidas</h3>
+                            <div class="space-y-3">
+                                <button class="btn-primary w-full py-3 rounded-xl font-medium flex items-center justify-center gap-2 focus-ring" onclick="navigateTo('audit')">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                    Nueva Auditoría Mejorada
+                                </button>
+                                <button class="btn-secondary w-full py-3 rounded-xl font-medium flex items-center justify-center gap-2 focus-ring" onclick="navigateTo('audit')">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                    Auditoría Clásica (Determinista)
+                                </button>
+                                <button class="btn-secondary w-full py-3 rounded-xl font-medium flex items-center justify-center gap-2 focus-ring border border-nebula-violet/50 text-nebula-violet hover:bg-nebula-violet/10" onclick="navigateTo('activity')">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2"/></svg>
+                                    Ver Panel Agéntico
+                                </button>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- AUDIT VIEW -->
+                <section id="view-audit" class="route-view" role="region" aria-label="Nueva Auditoría">
+                    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                        <!-- Left Panel: Controls -->
+                        <aside class="lg:col-span-1 space-y-5" aria-label="Controles de auditoría">
+                            <article class="card-glass p-5">
+                                <header class="flex items-center justify-between mb-4">
+                                    <h3 class="font-display font-medium text-starlight flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-nebula-cyan"></span>
+                                        Algoritmo Objetivo
+                                    </h3>
+                                </header>
+                                <div class="space-y-3" role="radiogroup" aria-label="Seleccionar algoritmo">
+                                    <label class="flex items-center gap-3 p-3 rounded-xl card-glass/50 border border-space-border cursor-pointer hover:border-nebula-cyan/50 transition-colors has-[:checked]:border-nebula-cyan has-[:checked]:bg-nebula-cyan/5">
+                                        <input type="radio" name="target" value="HASH_TABLE" checked class="w-4 h-4 accent-nebula-cyan focus:ring-nebula-cyan">
+                                        <div>
+                                            <p class="font-medium text-starlight">Hash Table</p>
+                                            <p class="font-mono text-xs text-starlight-muted">Encadenamiento + Rehash dinámico</p>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-center gap-3 p-3 rounded-xl card-glass/50 border border-space-border cursor-pointer hover:border-nebula-violet/50 transition-colors has-[:checked]:border-nebula-violet has-[:checked]:bg-nebula-violet/5">
+                                        <input type="radio" name="target" value="BST" class="w-4 h-4 accent-nebula-violet focus:ring-nebula-violet">
+                                        <div>
+                                            <p class="font-medium text-starlight">Binary Search Tree (AVL)</p>
+                                            <p class="font-mono text-xs text-starlight-muted">Auto-balanceo con punteros padre</p>
+                                        </div>
+                                    </label>
+                                </div>
+                            </article>
+
+                            <article class="card-glass p-5">
+                                <header class="flex items-center justify-between mb-4">
+                                    <h3 class="font-display font-medium text-starlight flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-nebula-violet"></span>
+                                        Problem Statement
+                                    </h3>
+                                </header>
+                                <textarea id="problem_statement" rows="5"
+                                    class="input-field w-full rounded-xl px-4 py-3 text-sm font-mono resize-none focus-ring"
+                                    placeholder="Describe el problema en lenguaje natural (opcional). Ejemplo: 'Implementar una caché de sesiones con TTL usando hash table. Máx 10k sesiones, 30 min TTL. O(1) lookup.'"
+                                    aria-label="Problem statement"></textarea>
+                                <p class="font-mono text-xs text-starlight-muted mt-2">El LLM extraerá invariantes, restricciones y casos edge automáticamente.</p>
+                            </article>
+
+                            <article class="card-glass p-5">
+                                <header class="flex items-center justify-between mb-4">
+                                    <h3 class="font-display font-medium text-starlight flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-nebula-amber"></span>
+                                        Código del Algoritmo (Opcional)
+                                    </h3>
+                                </header>
+                                <div class="relative">
+                                    <input type="file" id="code_file" accept=".py,.txt"
+                                        class="input-field w-full rounded-xl px-4 py-3 text-sm font-mono file:btn-primary file:px-4 file:py-2 file:rounded-lg file:mr-4 file:border-0 file:text-sm focus-ring"
+                                        aria-label="Subir archivo de código">
+                                    <p class="font-mono text-xs text-starlight-muted mt-2">Sube tu implementación para análisis híbrido (NL + código).</p>
+                                </div>
+                            </article>
+
+                            <article class="card-glass p-5">
+                                <header class="flex items-center justify-between mb-4">
+                                    <h3 class="font-display font-medium text-starlight flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-nebula-emerald"></span>
+                                        Configuración LLM
+                                    </h3>
+                                </header>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block font-mono text-xs text-starlight-muted mb-2">Proveedor</label>
+                                        <select id="provider" class="input-field w-full rounded-xl px-4 py-3 text-sm font-mono appearance-none focus-ring bg-space-card border-space-border" aria-label="Proveedor LLM">
+                                            <option value="auto">Auto (Mejor Disponible)</option>
+                                            <option value="ollama">Ollama (Local - qwen2.5-coder:14b)</option>
+                                            <option value="omniroute">OmniRoute (Cloud - Claude/GPT/Gemini)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block font-mono text-xs text-starlight-muted mb-2">Modelo (Opcional)</label>
+                                        <input type="text" id="model" placeholder="ej. qwen2.5-coder:14b, claude-sonnet-4, gpt-4o"
+                                            class="input-field w-full rounded-xl px-4 py-3 text-sm font-mono focus-ring" aria-label="Modelo específico">
+                                    </div>
+                                </div>
+                            </article>
+
+                            <article class="card-glass p-5 space-y-3">
+                                <button id="run_enhanced" onclick="runEnhancedAudit()" class="btn-primary w-full py-4 rounded-xl font-semibold text-lg flex items-center justify-center gap-2 focus-ring">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                    Ejecutar Auditoría Mejorada
+                                </button>
+                                <button id="run_classic" onclick="runClassicAudit()" class="btn-secondary w-full py-3 rounded-xl font-medium flex items-center justify-center gap-2 focus-ring">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                                    Auditoría Clásica (Solo Determinista)
+                                </button>
+                            </article>
+                        </aside>
+
+                        <!-- Right Panel: Results -->
+                        <section class="lg:col-span-3 space-y-5" id="results" aria-label="Resultados de auditoría">
+                            <!-- Status Card -->
+                            <article id="status_card" class="card-glass p-5 hidden" role="status" aria-live="polite">
+                                <div class="flex items-center justify-between flex-wrap gap-4">
+                                    <div class="flex items-center gap-4">
+                                        <div id="status_icon" class="w-12 h-12 rounded-xl flex items-center justify-center">
+                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        </div>
+                                        <div>
+                                            <p id="status_text" class="font-display font-semibold text-lg text-starlight">Auditoría completada</p>
+                                            <p class="font-mono text-xs text-starlight-muted">Sesión: <span id="session_id" class="font-mono"></span></p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <span id="status_badge" class="px-3 py-1 rounded-full font-mono text-xs"></span>
+                                        <div class="hidden sm:flex items-center gap-4 font-mono text-xs text-starlight-dim">
+                                            <span>Iter: <span id="iterations" class="text-starlight">0</span></span>
+                                            <span>Hip: <span id="hypotheses" class="text-starlight">0</span></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <!-- Formal Specification -->
+                            <article id="formal_spec_card" class="card-glass p-5 hidden">
+                                <header class="flex items-center justify-between mb-4">
+                                    <h3 class="font-display font-medium text-starlight flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-nebula-violet"></span>
+                                        Especificación Formal
+                                    </h3>
+                                    <span id="spec_badge" class="font-mono text-xs px-2 py-1 rounded bg-space-card border border-space-border text-starlight-dim"></span>
+                                </header>
+                                <div id="formal_spec" class="space-y-4 text-sm"></div>
+                            </article>
+
+                            <!-- Detection Matrix -->
+                            <article id="matrix_card" class="card-glass p-5 hidden">
+                                <header class="mb-4">
+                                    <h3 class="font-display font-medium text-starlight flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-nebula-emerald"></span>
+                                        Matriz de Detección
+                                    </h3>
+                                </header>
+                                <div class="grid grid-cols-4 gap-3 mb-4">
+                                    <div class="card-glass/50 p-4 rounded-xl text-center border border-space-border">
+                                        <p id="vp" class="font-display font-bold text-3xl text-nebula-emerald">0</p>
+                                        <p class="font-mono text-xs text-starlight-muted mt-1">Verdaderos Positivos (VP)</p>
+                                    </div>
+                                    <div class="card-glass/50 p-4 rounded-xl text-center border border-space-border">
+                                        <p id="fp" class="font-display font-bold text-3xl text-nebula-rose">0</p>
+                                        <p class="font-mono text-xs text-starlight-muted mt-1">Falsos Positivos (FP)</p>
+                                    </div>
+                                    <div class="card-glass/50 p-4 rounded-xl text-center border border-space-border">
+                                        <p id="fn" class="font-display font-bold text-3xl text-nebula-amber">0</p>
+                                        <p class="font-mono text-xs text-starlight-muted mt-1">Falsos Negativos (FN)</p>
+                                    </div>
+                                    <div class="card-glass/50 p-4 rounded-xl text-center border border-space-border">
+                                        <p id="vn" class="font-display font-bold text-3xl text-nebula-cyan">0</p>
+                                        <p class="font-mono text-xs text-starlight-muted mt-1">Verdaderos Negativos (VN)</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-6 font-mono text-sm">
+                                    <span>Precisión: <span id="precision" class="font-bold text-nebula-cyan">0</span>%</span>
+                                    <span>Recall: <span id="recall" class="font-bold text-nebula-violet">0</span>%</span>
+                                    <span>F1: <span id="f1" class="font-bold text-nebula-emerald">0</span>%</span>
+                                </div>
+                            </article>
+
+                            <!-- Agentic Activity Panel (Visual) -->
+                            <article id="activity_card" class="card-glass p-5 hidden">
+                                <header class="flex items-center justify-between mb-4">
+                                    <h3 class="font-display font-medium text-starlight flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-nebula-cyan"></span>
+                                        Actividad Agéntica (GEE Cycle)
+                                    </h3>
+                                    <div class="flex items-center gap-2 font-mono text-xs text-starlight-dim">
+                                        <span class="status-dot running" id="activity-status"></span>
+                                        <span id="activity-phase">Inicializando...</span>
+                                    </div>
+                                </header>
+                                <div class="activity-grid grid grid-cols-3 gap-4" id="activity-visualization">
+                                    <!-- Generator -->
+                                    <div class="activity-node card-glass p-4 rounded-xl border border-space-border relative group" data-phase="generator">
+                                        <div class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-nebula-cyan/20 border border-nebula-cyan/50 flex items-center justify-center">
+                                            <span class="font-mono text-xs font-bold text-nebula-cyan">1</span>
+                                        </div>
+                                        <div class="w-10 h-10 mx-auto mb-3 rounded-xl bg-nebula-cyan/15 flex items-center justify-center">
+                                            <svg class="w-5 h-5 text-nebula-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 16l4-16M6 9l11-7M6 9l-7 11"/></svg>
+                                        </div>
+                                        <h4 class="font-medium text-starlight text-center mb-1">Generator</h4>
+                                        <p class="font-mono text-xs text-starlight-muted text-center">Hipótesis deterministas + LLM</p>
+                                        <div class="mt-3 h-2 bg-space-card rounded-full overflow-hidden">
+                                            <div class="h-full bg-nebula-cyan rounded-full transition-all duration-500" id="gen-progress" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                    <!-- Executor -->
+                                    <div class="activity-node card-glass p-4 rounded-xl border border-space-border relative group" data-phase="executor">
+                                        <div class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-nebula-violet/20 border border-nebula-violet/50 flex items-center justify-center">
+                                            <span class="font-mono text-xs font-bold text-nebula-violet">2</span>
+                                        </div>
+                                        <div class="w-10 h-10 mx-auto mb-3 rounded-xl bg-nebula-violet/15 flex items-center justify-center">
+                                            <svg class="w-5 h-5 text-nebula-violet" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                        </div>
+                                        <h4 class="font-medium text-starlight text-center mb-1">Executor</h4>
+                                        <p class="font-mono text-xs text-starlight-muted text-center">Sandbox + Testing diferencial</p>
+                                        <div class="mt-3 h-2 bg-space-card rounded-full overflow-hidden">
+                                            <div class="h-full bg-nebula-violet rounded-full transition-all duration-500" id="exec-progress" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                    <!-- Evaluator -->
+                                    <div class="activity-node card-glass p-4 rounded-xl border border-space-border relative group" data-phase="evaluator">
+                                        <div class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-nebula-emerald/20 border border-nebula-emerald/50 flex items-center justify-center">
+                                            <span class="font-mono text-xs font-bold text-nebula-emerald">3</span>
+                                        </div>
+                                        <div class="w-10 h-10 mx-auto mb-3 rounded-xl bg-nebula-emerald/15 flex items-center justify-center">
+                                            <svg class="w-5 h-5 text-nebula-emerald" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        </div>
+                                        <h4 class="font-medium text-starlight text-center mb-1">Evaluator</h4>
+                                        <p class="font-mono text-xs text-starlight-muted text-center">Certificados formales Pydantic</p>
+                                        <div class="mt-3 h-2 bg-space-card rounded-full overflow-hidden">
+                                            <div class="h-full bg-nebula-emerald rounded-full transition-all duration-500" id="eval-progress" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 p-4 rounded-xl bg-space-card border border-space-border">
+                                    <h4 class="font-medium text-starlight mb-3">Detalle de Iteración Actual</h4>
+                                    <div id="iteration-detail" class="font-mono text-xs text-starlight-dim space-y-1">
+                                        <p>Esperando inicio de auditoría...</p>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <!-- Hypotheses -->
+                            <article id="hypotheses_card" class="card-glass p-5 hidden">
+                                <header class="mb-4">
+                                    <h3 class="font-display font-medium text-starlight flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-nebula-amber"></span>
+                                        Hipótesis Generadas
+                                    </h3>
+                                </header>
+                                <div id="hypotheses_list" class="space-y-2"></div>
+                            </article>
+
+                            <!-- Findings -->
+                            <article id="findings_card" class="card-glass p-5 hidden">
+                                <header class="mb-4">
+                                    <h3 class="font-display font-medium text-starlight flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-nebula-rose"></span>
+                                        Hallazgos
+                                    </h3>
+                                </header>
+                                <div id="findings_list" class="space-y-4"></div>
+                            </article>
+
+                            <!-- Root Cause Analysis -->
+                            <article id="root_cause_card" class="card-glass p-5 hidden">
+                                <header class="mb-4">
+                                    <h3 class="font-display font-medium text-starlight flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-nebula-violet"></span>
+                                        Análisis de Causa Raíz (LLM)
+                                    </h3>
+                                </header>
+                                <div id="root_cause_list" class="space-y-4"></div>
+                            </article>
+
+                            <!-- Summary -->
+                            <article id="summary_card" class="card-glass p-5 hidden">
+                                <header class="mb-4">
+                                    <h3 class="font-display font-medium text-starlight flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-nebula-cyan"></span>
+                                        Resumen Ejecutivo
+                                    </h3>
+                                </header>
+                                <p id="summary_text" class="text-starlight leading-relaxed"></p>
+                            </article>
+
+                            <!-- Mermaid Diagram -->
+                            <article id="mermaid_card" class="card-glass p-5 hidden">
+                                <header class="mb-4">
+                                    <h3 class="font-display font-medium text-starlight flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-nebula-violet"></span>
+                                        Estructura del Algoritmo
+                                    </h3>
+                                </header>
+                                <div id="mermaid_diagram" class="mermaid"></div>
+                            </article>
+                        </section>
+                    </div>
+                </section>
+
+                <!-- ACTIVITY VIEW (Full Screen Agentic Panel) -->
+                <section id="view-activity" class="route-view" role="region" aria-label="Actividad Agéntica">
+                    <div class="mb-6 flex items-center justify-between">
+                        <h2 class="font-display font-semibold text-xl text-starlight">Panel de Actividad Agéntica</h2>
+                        <div class="flex items-center gap-3">
+                            <select id="activity-filter" class="input-field px-4 py-2 rounded-xl text-sm font-mono appearance-none focus-ring bg-space-card border-space-border" aria-label="Filtrar por fase">
+                                <option value="all">Todas las fases</option>
+                                <option value="generator">Generator</option>
+                                <option value="executor">Executor</option>
+                                <option value="evaluator">Evaluator</option>
+                            </select>
+                            <button class="btn-secondary px-4 py-2 focus-ring" onclick="refreshActivity()">Actualizar</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Large Activity Visualization -->
+                        <div class="lg:col-span-8 card-glass p-6">
+                            <div class="relative h-96 min-h-[380px]">
+                                <!-- SVG Canvas for Activity Flow -->
+                                <svg id="activity-flow" class="w-full h-full" viewBox="0 0 800 380" preserveAspectRatio="xMidYMid meet">
+                                    <!-- Background grid -->
+                                    <defs>
+                                        <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                                            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.5"/>
+                                        </pattern>
+                                        <filter id="glow-cyan" x="-50%" y="-50%" width="200%" height="200%">
+                                            <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+                            <feMerge>
+                                <feMergeNode in="coloredBlur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                                        </filter>
+                                        <filter id="glow-violet" x="-50%" y="-50%" width="200%" height="200%">
+                                            <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+                            <feMerge>
+                                <feMergeNode in="coloredBlur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                                        </filter>
+                                        <filter id="glow-emerald" x="-50%" y="-50%" width="200%" height="200%">
+                                            <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+                            <feMerge>
+                                <feMergeNode in="coloredBlur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                                        </filter>
+                                    </defs>
+                                    <rect width="100%" height="100%" fill="url(#grid)"/>
+
+                                    <!-- Phase Lanes -->
+                                    <g id="phase-lanes">
+                                        <!-- Generator Lane -->
+                                        <rect x="40" y="40" width="720" height="80" fill="#06b6d4" fill-opacity="0.05" stroke="#06b6d4" stroke-opacity="0.2" rx="8"/>
+                                        <text x="20" y="85" text-anchor="end" fill="#06b6d4" font-family="Space Grotesk" font-size="14" font-weight="600">GENERATOR</text>
+
+                                        <!-- Executor Lane -->
+                                        <rect x="40" y="150" width="720" height="80" fill="#8b5cf6" fill-opacity="0.05" stroke="#8b5cf6" stroke-opacity="0.2" rx="8"/>
+                                        <text x="20" y="195" text-anchor="end" fill="#8b5cf6" font-family="Space Grotesk" font-size="14" font-weight="600">EXECUTOR</text>
+
+                                        <!-- Evaluator Lane -->
+                                        <rect x="40" y="260" width="720" height="80" fill="#34d399" fill-opacity="0.05" stroke="#34d399" stroke-opacity="0.2" rx="8"/>
+                                        <text x="20" y="305" text-anchor="end" fill="#34d399" font-family="Space Grotesk" font-size="14" font-weight="600">EVALUATOR</text>
+                                    </g>
+
+                                    <!-- Activity Nodes (populated by JS) -->
+                                    <g id="activity-nodes"></g>
+
+                                    <!-- Connections -->
+                                    <g id="activity-connections"></g>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Side Panel: Live Logs + Details (SIDE BY SIDE) -->
+                        <div class="lg:col-span-4 space-y-4">
+                            <!-- Live Logs Drawer -->
+                            <article class="card-glass flex flex-col h-[380px]" role="region" aria-label="Logs en vivo">
+                                <header class="flex items-center justify-between p-4 border-b border-space-border">
+                                    <h3 class="font-display font-medium text-starlight flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-nebula-rose status-dot running" id="logs-status"></span>
+                                        Logs en Vivo
+                                    </h3>
+                                    <button class="btn-secondary text-xs px-2 py-1 focus-ring" onclick="clearLogs()">Limpiar</button>
+                                </header>
+                                <div id="live_logs" class="flex-1 overflow-y-auto p-4 space-y-2 font-mono text-xs" role="log" aria-live="polite" aria-label="Logs de auditoría">
+                                    <div class="log-entry text-starlight-dim">[Sistema] Panel de actividad cargado</div>
+                                    <div class="log-entry text-starlight-dim">[Sistema] Conectando WebSocket...</div>
+                                </div>
+                            </article>
+
+                            <!-- Iteration Details -->
+                            <article class="card-glass p-4" role="region" aria-label="Detalles de iteración">
+                                <h3 class="font-display font-medium text-starlight mb-3 flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-nebula-amber"></span>
+                                    Iteración Actual
+                                </h3>
+                                <div id="iteration_detail_panel" class="font-mono text-xs text-starlight-dim space-y-2">
+                                    <div class="p-3 rounded-xl bg-space-card border border-space-border">
+                                        <p class="text-starlight-muted">Selecciona una auditoría para ver detalles</p>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- HISTORY VIEW -->
+                <section id="view-history" class="route-view" role="region" aria-label="Historial">
+                    <header class="flex items-center justify-between mb-6">
+                        <h2 class="font-display font-semibold text-xl text-starlight">Historial de Auditorías</h2>
+                        <div class="flex items-center gap-3">
+                            <input type="text" placeholder="Buscar..." class="input-field px-4 py-2 rounded-xl text-sm font-mono w-64 focus-ring" aria-label="Buscar auditorías">
+                            <select class="input-field px-4 py-2 rounded-xl text-sm font-mono appearance-none focus-ring bg-space-card border-space-border" aria-label="Filtrar por tipo">
+                                <option value="all">Todos</option>
+                                <option value="enhanced">Mejoradas</option>
+                                <option value="classic">Clásicas</option>
+                            </select>
+                        </div>
+                    </header>
+                    <div class="card-glass overflow-hidden">
+                        <table class="w-full" role="table">
+                            <thead>
+                                <tr class="border-b border-space-border">
+                                    <th class="p-4 text-left font-mono text-xs text-starlight-muted uppercase tracking-wider">Sesión</th>
+                                    <th class="p-4 text-left font-mono text-xs text-starlight-muted uppercase tracking-wider">Tipo</th>
+                                    <th class="p-4 text-left font-mono text-xs text-starlight-muted uppercase tracking-wider">Objetivo</th>
+                                    <th class="p-4 text-left font-mono text-xs text-starlight-muted uppercase tracking-wider">Resultado</th>
+                                    <th class="p-4 text-left font-mono text-xs text-starlight-muted uppercase tracking-wider">Matriz</th>
+                                    <th class="p-4 text-left font-mono text-xs text-starlight-muted uppercase tracking-wider">Fecha</th>
+                                    <th class="p-4 text-right font-mono text-xs text-starlight-muted uppercase tracking-wider">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table" class="divide-y divide-space-border">
+                                <tr class="hover:bg-space-card/50 transition-colors">
+                                    <td class="p-4 font-mono text-sm text-starlight">AUDIT-SESSION-CB7232DD</td>
+                                    <td class="p-4"><span class="font-mono text-xs px-2 py-1 rounded bg-nebula-violet/20 text-nebula-violet border border-nebula-violet/30">Mejorada</span></td>
+                                    <td class="p-4 font-mono text-sm text-starlight">HASH_TABLE</td>
+                                    <td class="p-4"><span class="detection-badge badge-vp">ACEPTADO</span></td>
+                                    <td class="p-4 font-mono text-xs text-starlight-dim">VP:2 FP:0 FN:0 VN:1</td>
+                                    <td class="p-4 font-mono text-xs text-starlight-muted">2026-12-04 10:30</td>
+                                    <td class="p-4 text-right"><button class="btn-secondary text-xs px-3 py-1 focus-ring">Ver</button></td>
+                                </tr>
+                                <tr class="hover:bg-space-card/50 transition-colors">
+                                    <td class="p-4 font-mono text-sm text-starlight">AUDIT-SESSION-A1B2C3D4</td>
+                                    <td class="p-4"><span class="font-mono text-xs px-2 py-1 rounded bg-nebula-cyan/20 text-nebula-cyan border border-nebula-cyan/30">Clásica</span></td>
+                                    <td class="p-4 font-mono text-sm text-starlight">BST</td>
+                                    <td class="p-4"><span class="detection-badge badge-vp">ACEPTADO</span></td>
+                                    <td class="p-4 font-mono text-xs text-starlight-dim">VP:3 FP:0 FN:0 VN:1</td>
+                                    <td class="p-4 font-mono text-xs text-starlight-muted">2026-12-04 09:15</td>
+                                    <td class="p-4 text-right"><button class="btn-secondary text-xs px-3 py-1 focus-ring">Ver</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- SETTINGS VIEW -->
+                <section id="view-settings" class="route-view max-w-3xl" role="region" aria-label="Configuración">
+                    <header class="mb-6">
+                        <h2 class="font-display font-semibold text-xl text-starlight">Configuración</h2>
+                        <p class="font-mono text-xs text-starlight-muted mt-1">Preferencias del sistema y proveedores LLM</p>
+                    </header>
+
+                    <div class="space-y-6">
+                        <article class="card-glass p-5">
+                            <h3 class="font-display font-medium text-starlight mb-4 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-nebula-cyan"></span>
+                                Proveedores LLM
+                            </h3>
+                            <div class="space-y-4">
+                                <div class="card-glass/50 p-4 rounded-xl border border-space-border flex items-center justify-between">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-10 h-10 rounded-xl bg-nebula-cyan/20 flex items-center justify-center">
+                                            <svg class="w-5 h-5 text-nebula-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2"/></svg>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-starlight">Ollama (Local)</p>
+                                            <p class="font-mono text-xs text-starlight-muted">qwen2.5-coder:14b • Privado • Baja latencia</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <span class="status-dot idle" id="ollama-status"></span>
+                                        <button class="btn-secondary text-sm px-3 py-1 focus-ring" onclick="checkOllama()">Verificar</button>
+                                    </div>
+                                </div>
+                                <div class="card-glass/50 p-4 rounded-xl border border-space-border flex items-center justify-between">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-10 h-10 rounded-xl bg-nebula-violet/20 flex items-center justify-center">
+                                            <svg class="w-5 h-5 text-nebula-violet" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l4-4a4 4 0 000-5.656z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l4-4a4 4 0 000-5.656z"/></svg>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-starlight">OmniRoute (Cloud)</p>
+                                            <p class="font-mono text-xs text-starlight-muted">Claude Sonnet 4 • GPT-4o • Gemini 2.0 Flash</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <span class="status-dot running" id="omniroute-status"></span>
+                                        <button class="btn-secondary text-sm px-3 py-1 focus-ring" onclick="checkOmniRoute()">Verificar</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="card-glass p-5">
+                            <h3 class="font-display font-medium text-starlight mb-4 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-nebula-violet"></span>
+                                Temas Visuales
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <button class="theme-option card-glass p-4 rounded-xl border-2 border-space-border flex flex-col items-center gap-3 focus-ring relative group" data-theme="dark" onclick="selectTheme('dark')">
+                                    <div class="w-16 h-16 rounded-xl" style="background: linear-gradient(135deg, #030712 0%, #111827 50%, #0a0f1f 100%);"></div>
+                                    <span class="font-medium text-starlight">Interstellar Dark</span>
+                                    <span class="font-mono text-xs text-starlight-muted">Cian / Violeta</span>
+                                    <div class="absolute inset-0 border-2 border-nebula-cyan opacity-0 group-data-[selected=true]:opacity-100 transition-opacity pointer-events-none rounded-xl"></div>
+                                </button>
+                                <button class="theme-option card-glass p-4 rounded-xl border-2 border-space-border flex flex-col items-center gap-3 focus-ring relative group" data-theme="nebula" onclick="selectTheme('nebula')">
+                                    <div class="w-16 h-16 rounded-xl" style="background: linear-gradient(135deg, #0f0f23 0%, #1a103d 50%, #0f0f23 100%);"></div>
+                                    <span class="font-medium text-starlight">Nebula Violet</span>
+                                    <span class="font-mono text-xs text-starlight-muted">Violeta / Rosa</span>
+                                    <div class="absolute inset-0 border-2 border-nebula-violet opacity-0 group-data-[selected=true]:opacity-100 transition-opacity pointer-events-none rounded-xl"></div>
+                                </button>
+                                <button class="theme-option card-glass p-4 rounded-xl border-2 border-space-border flex flex-col items-center gap-3 focus-ring relative group" data-theme="cosmic" onclick="selectTheme('cosmic')">
+                                    <div class="w-16 h-16 rounded-xl" style="background: linear-gradient(135deg, #1a0412 0%, #2d0a1a 50%, #1a0412 100%);"></div>
+                                    <span class="font-medium text-starlight">Cosmic Rose</span>
+                                    <span class="font-mono text-xs text-starlight-muted">Rosa / Ámbar</span>
+                                    <div class="absolute inset-0 border-2 border-nebula-rose opacity-0 group-data-[selected=true]:opacity-100 transition-opacity pointer-events-none rounded-xl"></div>
+                                </button>
+                            </div>
+                        </article>
+
+                        <article class="card-glass p-5">
+                            <h3 class="font-display font-medium text-starlight mb-4 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-nebula-amber"></span>
+                                Preferencias de Auditoría
+                            </h3>
+                            <div class="space-y-4">
+                                <label class="flex items-center justify-between">
+                                    <div>
+                                        <p class="font-medium text-starlight">Auto-guardar resultados</p>
+                                        <p class="font-mono text-xs text-starlight-muted">Guarda automáticamente cada reporte en logs/</p>
+                                    </div>
+                                    <input type="checkbox" id="auto_save" checked class="w-5 h-5 accent-nebula-cyan rounded focus:ring-nebula-cyan">
+                                </label>
+                                <label class="flex items-center justify-between">
+                                    <div>
+                                        <p class="font-medium text-starlight">Notificaciones de finalización</p>
+                                        <p class="font-mono text-xs text-starlight-muted">Alerta cuando termine una auditoría larga</p>
+                                    </div>
+                                    <input type="checkbox" id="notify_done" checked class="w-5 h-5 accent-nebula-cyan rounded focus:ring-nebula-cyan">
+                                </label>
+                                <label class="flex items-center justify-between">
+                                    <div>
+                                        <p class="font-medium text-starlight">Modo debug verbose</p>
+                                        <p class="font-mono text-xs text-starlight-muted">Logs detallados de cada iteración GEE</p>
+                                    </div>
+                                    <input type="checkbox" id="verbose_mode" class="w-5 h-5 accent-nebula-cyan rounded focus:ring-nebula-cyan">
+                                </label>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Mermaid initialization
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            themeVariables: {
+                primaryColor: '#06b6d4',
+                primaryTextColor: '#f8fafc',
+                primaryBorderColor: '#06b6d4',
+                lineColor: '#06b6d4',
+                secondaryColor: '#8b5cf6',
+                tertiaryColor: '#0a0f1f',
+                background: 'transparent',
+                mainBkg: '#111827',
+                secondBkg: '#0a0f1f',
+                tertiaryBkg: '#030712'
+            }
+        });
+
+        // State
+        let currentRoute = 'dashboard';
+        let ws = null;
+        let activityInterval = null;
+        let currentAuditId = null;
+
+        // DOM Elements
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebar-toggle');
+        const sidebarToggleIcon = document.getElementById('sidebar-toggle-icon');
+        const views = document.querySelectorAll('.route-view');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initWebSocket();
+            initNavigation();
+            initSidebarToggle();
+            initThemeSelector();
+            loadTheme();
+            simulateActivity();
+        });
+
+        // Navigation
+        function navigateTo(route) {
+            views.forEach(v => v.classList.remove('active'));
+            document.getElementById('view-' + route)?.classList.add('active');
+
+            navLinks.forEach(link => {
+                link.classList.toggle('active', link.dataset.route === route);
+            });
+
+            const titles = {
+                'dashboard': 'Dashboard',
+                'audit': 'Nueva Auditoría',
+                'activity': 'Actividad Agéntica',
+                'history': 'Historial',
+                'settings': 'Configuración'
+            };
+            document.getElementById('view-title').textContent = titles[route] || 'Dashboard';
+            currentRoute = route;
+
+            if (route === 'activity') {
+                renderActivityFlow();
+            }
+        }
+
+        function initNavigation() {
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => navigateTo(link.dataset.route));
+            });
+        }
+
+        // Sidebar Toggle
+        function initSidebarToggle() {
+            sidebarToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('sidebar-collapsed');
+                const collapsed = sidebar.classList.contains('sidebar-collapsed');
+                sidebarToggleIcon.innerHTML = collapsed
+                    ? '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>'
+                    : '<path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>';
+                sidebarToggle.setAttribute('aria-label', collapsed ? 'Expandir sidebar' : 'Colapsar sidebar');
+            });
+        }
+
+        // Theme Selector
+        function initThemeSelector() {
+            document.getElementById('theme-select').addEventListener('change', (e) => {
+                applyTheme(e.target.value);
+            });
+        }
+
+        function loadTheme() {
+            const saved = localStorage.getItem('auditor-theme') || 'dark';
+            document.getElementById('theme-select').value = saved;
+            applyTheme(saved);
+        }
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('auditor-theme', theme);
+            document.querySelectorAll('.theme-option').forEach(opt => {
+                opt.dataset.selected = opt.dataset.theme === theme;
+            });
+        }
+
+        function selectTheme(theme) {
+            applyTheme(theme);
+            document.getElementById('theme-select').value = theme;
+        }
+
+        // WebSocket for Live Logs
+        function initWebSocket() {
+            ws = new WebSocket("ws://" + window.location.host + "/api/logs/ws");
+            ws.onopen = () => {
+                addLog('Sistema', 'Conexión WebSocket establecida', 'success');
+                document.getElementById('logs-status').classList.add('running');
+            };
+            ws.onmessage = (event) => {
+                const log = JSON.parse(event.data);
+                const time = new Date(log.timestamp).toLocaleTimeString();
+                addLog(log.event_type, log.details ? JSON.stringify(log.details).substring(0, 100) : '', 'info', time);
+                updateActivityFromLog(log);
+            };
+            ws.onclose = () => {
+                addLog('Sistema', 'Conexión perdida, reconectando...', 'warning');
+                document.getElementById('logs-status').classList.remove('running');
+                setTimeout(initWebSocket, 3000);
+            };
+            ws.onerror = () => {
+                document.getElementById('logs-status').classList.remove('running');
+            };
+        }
+
+        function addLog(type, message, level = 'info', time = null) {
+            const logsDiv = document.getElementById('live_logs');
+            const timestamp = time || new Date().toLocaleTimeString();
+            const colors = { info: 'text-starlight-dim', success: 'text-nebula-emerald', warning: 'text-nebula-amber', error: 'text-nebula-rose' };
+            const icons = { info: '▸', success: '✓', warning: '⚠', error: '✗' };
+            logsDiv.innerHTML += `<div class="log-entry ${colors[level]}">${icons[level]} <span class="font-mono">[${timestamp}]</span> <span class="font-medium">${type}:</span> ${message}</div>`;
+            logsDiv.scrollTop = logsDiv.scrollHeight;
+        }
+
+        function clearLogs() {
+            document.getElementById('live_logs').innerHTML = '';
+            addLog('Sistema', 'Logs limpiados', 'info');
+        }
+
+        // Enhanced Audit
+        async function runEnhancedAudit() {
+            const target = document.querySelector('input[name="target"]:checked').value;
+            const problem = document.getElementById('problem_statement').value;
+            const provider = document.getElementById('provider').value;
+            const model = document.getElementById('model').value;
+            const codeFile = document.getElementById('code_file').files[0];
+
+            const formData = new FormData();
+            formData.append('target', target);
+            formData.append('problem_statement', problem);
+            formData.append('provider', provider);
+            formData.append('model', model);
+            if (codeFile) formData.append('code_file', codeFile);
+
+            const btn = document.getElementById('run_enhanced');
+            btn.disabled = true;
+            btn.innerHTML = '<svg class="w-5 h-5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v15.804M12 3.196V12M20 10.196V24M4 12H20"/></svg> Ejecutando...';
+            btn.classList.add('opacity-50');
+
+            hideAllResultCards();
+            clearLogs();
+            addLog('Auditoría', `Iniciando auditoría mejorada: ${target}`, 'success');
+
+            try {
+                const response = await fetch('/api/audit/enhanced', { method: 'POST', body: formData });
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Auditoría falló');
+                }
+                const result = await response.json();
+                displayEnhancedResults(result);
+                addLog('Auditoría', 'Auditoría completada exitosamente', 'success');
+            } catch (error) {
+                addLog('Error', error.message, 'error');
+                showError(error.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> Ejecutar Auditoría Mejorada';
+                btn.classList.remove('opacity-50');
+            }
+        }
+
+        // Classic Audit
+        async function runClassicAudit() {
+            const target = document.querySelector('input[name="target"]:checked').value;
+            const btn = document.getElementById('run_classic');
+            btn.disabled = true;
+            btn.textContent = 'Ejecutando...';
+            btn.classList.add('opacity-50');
+
+            hideAllResultCards();
+            clearLogs();
+            addLog('Auditoría', `Iniciando auditoría clásica: ${target}`, 'success');
+
+            try {
+                const response = await fetch('/api/audit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `target=${target}`,
+                });
+                const html = await response.text();
+                document.getElementById('results').innerHTML = html;
+                mermaid.init(undefined, document.querySelectorAll('.mermaid'));
+                addLog('Auditoría', 'Auditoría clásica completada', 'success');
+            } catch (error) {
+                addLog('Error', error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Auditoría Clásica (Solo Determinista)';
+                btn.classList.remove('opacity-50');
+            }
+        }
+
+        function hideAllResultCards() {
+            const cards = ['status_card', 'formal_spec_card', 'matrix_card', 'activity_card', 'hypotheses_card', 'findings_card', 'root_cause_card', 'summary_card', 'mermaid_card'];
+            cards.forEach(id => document.getElementById(id)?.classList.add('hidden'));
+        }
+
+        function displayEnhancedResults(result) {
+            const base = result.base_report;
+
+            // Status
+            document.getElementById('status_card').classList.remove('hidden');
+            document.getElementById('session_id').textContent = base.session_id;
+            document.getElementById('iterations').textContent = base.iterations_count;
+            document.getElementById('hypotheses').textContent = base.total_hypotheses;
+
+            const hasFindings = base.findings && base.findings.length > 0;
+            document.getElementById('status_text').textContent = hasFindings ? 'Auditoría Completada - Problemas Detectados' : 'Auditoría Aprobada - Sin Violaciones';
+            document.getElementById('status_badge').textContent = hasFindings ? 'RECHAZADO' : 'ACEPTADO';
+            document.getElementById('status_badge').className = 'px-3 py-1 rounded-full font-mono text-xs ' + (hasFindings ? 'bg-nebula-rose/20 text-nebula-rose border border-nebula-rose/30' : 'bg-nebula-emerald/20 text-nebula-emerald border border-nebula-emerald/30');
+
+            const iconDiv = document.getElementById('status_icon');
+            iconDiv.className = 'w-12 h-12 rounded-xl flex items-center justify-center ' + (hasFindings ? 'bg-nebula-rose/20' : 'bg-nebula-emerald/20');
+            iconDiv.innerHTML = hasFindings
+                ? '<svg class="w-6 h-6 text-nebula-rose" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>'
+                : '<svg class="w-6 h-6 text-nebula-emerald" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+
+            // Detection Matrix
+            document.getElementById('matrix_card').classList.remove('hidden');
+            const m = base.detection_matrix;
+            document.getElementById('vp').textContent = m.true_positives;
+            document.getElementById('fp').textContent = m.false_positives;
+            document.getElementById('fn').textContent = m.false_negatives;
+            document.getElementById('vn').textContent = m.true_negatives;
+
+            const precision = (m.true_positives + m.false_positives) > 0
+                ? (m.true_positives / (m.true_positives + m.false_positives) * 100).toFixed(1) : 0;
+            const recall = (m.true_positives + m.false_negatives) > 0
+                ? (m.true_positives / (m.true_positives + m.false_negatives) * 100).toFixed(1) : 0;
+            const f1 = (parseFloat(precision) + parseFloat(recall)) > 0
+                ? (2 * precision * recall / (parseFloat(precision) + parseFloat(recall))).toFixed(1) : 0;
+            document.getElementById('precision').textContent = precision;
+            document.getElementById('recall').textContent = recall;
+            document.getElementById('f1').textContent = f1;
+
+            // Formal Spec
+            if (result.formal_spec) {
+                document.getElementById('formal_spec_card').classList.remove('hidden');
+                const spec = result.formal_spec;
+                document.getElementById('spec_badge').textContent = spec.algorithm_type;
+
+                let html = `<div class="space-y-3">`;
+                html += `<p><strong class="text-starlight">Algoritmo:</strong> <span class="font-mono text-nebula-cyan">${spec.algorithm_type}</span></p>`;
+                html += `<p><strong class="text-starlight">Problema:</strong> <span class="text-starlight-dim">${spec.problem_statement.substring(0, 300)}${spec.problem_statement.length > 300 ? '...' : ''}</span></p>`;
+
+                if (spec.invariants?.length > 0) {
+                    html += `<div><strong class="text-starlight">Invariantes (${spec.invariants.length}):</strong><ul class="list-disc list-inside ml-4 space-y-2 mt-2">`;
+                    spec.invariants.forEach(inv => {
+                        html += `<li class="flex flex-col gap-1"><code class="font-mono text-nebula-cyan">${inv.name}</code><span class="text-starlight-dim ml-2">${inv.formal_expression}</span><span class="text-starlight-muted text-xs ml-2">(${inv.description})</span></li>`;
+                    });
+                    html += `</ul></div>`;
+                }
+                if (spec.constraints?.length > 0) {
+                    html += `<div><strong class="text-starlight">Restricciones (${spec.constraints.length}):</strong><ul class="list-disc list-inside ml-4 space-y-2 mt-2">`;
+                    spec.constraints.forEach(c => {
+                        html += `<li class="flex flex-col gap-1"><code class="font-mono text-nebula-violet">${c.name}</code> <span class="font-mono text-xs text-starlight-muted">(${c.type})</span><span class="text-starlight-dim ml-2">${c.formal_expression}</span></li>`;
+                    });
+                    html += `</ul></div>`;
+                }
+                if (spec.edge_cases?.length > 0) {
+                    html += `<div><strong class="text-starlight">Casos Edge (${spec.edge_cases.length}):</strong><ul class="list-disc list-inside ml-4 space-y-2 mt-2">`;
+                    spec.edge_cases.forEach(e => {
+                        html += `<li class="flex flex-col gap-1"><span class="font-medium text-starlight">${e.name}</span><span class="text-starlight-dim ml-2">${e.description}</span><span class="font-mono text-xs text-starlight-muted ml-2">Test: ${e.test_scenario}</span></li>`;
+                    });
+                    html += `</ul></div>`;
+                }
+                if (spec.complexity_requirements) {
+                    const cr = spec.complexity_requirements;
+                    html += `<div class="mt-2 p-3 rounded-xl bg-space-card border border-space-border"><strong class="text-starlight">Complejidad:</strong><div class="grid grid-cols-2 gap-2 mt-2 font-mono text-xs">`;
+                    html += `<span class="text-starlight-muted">Mejor:</span><span class="text-nebula-emerald">${cr.time_best}</span>`;
+                    html += `<span class="text-starlight-muted">Promedio:</span><span class="text-nebula-cyan">${cr.time_average}</span>`;
+                    html += `<span class="text-starlight-muted">Peor:</span><span class="text-nebula-amber">${cr.time_worst}</span>`;
+                    html += `<span class="text-starlight-muted">Espacio:</span><span class="text-nebula-violet">${cr.space}</span>`;
+                    html += `</div></div>`;
+                }
+                html += `</div>`;
+                document.getElementById('formal_spec').innerHTML = html;
+            }
+
+            // Activity Card
+            document.getElementById('activity_card').classList.remove('hidden');
+            animateActivityPhases(base.iterations_count);
+
+            // Hypotheses
+            document.getElementById('hypotheses_card').classList.remove('hidden');
+            let hypsHtml = '';
+            if (base.findings && base.findings.length > 0) {
+                hypsHtml = `<p class="text-starlight-dim">Total hipótesis: ${base.total_hypotheses} (${base.accepted_count} aceptadas, ${base.refuted_count} refutadas)</p>`;
+            } else {
+                hypsHtml = '<p class="text-starlight-dim">Sin hallazgos - todas las hipótesis aceptadas</p>';
+            }
+            document.getElementById('hypotheses_list').innerHTML = hypsHtml;
+
+            // Findings
+            if (base.findings && base.findings.length > 0) {
+                document.getElementById('findings_card').classList.remove('hidden');
+                let findingsHtml = '';
+                base.findings.forEach((f, i) => {
+                    const badgeClass = f.classification === 'VP' ? 'badge-vp' :
+                                     f.classification === 'FP' ? 'badge-fp' :
+                                     f.classification === 'FN' ? 'badge-fn' : 'badge-vn';
+                    findingsHtml += `
+                        <div class="card-glass/50 p-4 rounded-xl border-l-4 border-nebula-cyan space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="font-medium text-starlight">Hallazgo ${i + 1}</span>
+                                <span class="detection-badge ${badgeClass}">${f.classification}</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 font-mono text-xs">
+                                <div><span class="text-starlight-muted">Esperado:</span><br><span class="text-starlight">${f.expected_behavior}</span></div>
+                                <div><span class="text-starlight-muted">Observado:</span><br><span class="text-starlight">${f.observed_behavior}</span></div>
+                            </div>
+                            ${f.counterexample ? `<div class="p-2 rounded bg-space-card border border-space-border"><span class="text-starlight-muted">Counterexample:</span><br><code class="text-starlight-dim">${JSON.stringify(f.counterexample).substring(0, 300)}</code></div>` : ''}
+                        </div>
+                    `;
+                });
+                document.getElementById('findings_list').innerHTML = findingsHtml;
+            }
+
+            // Root Cause Analyses
+            if (result.root_cause_analyses && result.root_cause_analyses.length > 0) {
+                document.getElementById('root_cause_card').classList.remove('hidden');
+                let rcaHtml = '';
+                result.root_cause_analyses.forEach((a, i) => {
+                    rcaHtml += `
+                        <div class="card-glass/50 p-4 rounded-xl border-l-4 border-nebula-violet space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="font-medium text-starlight">Análisis para ${a.finding_id}</span>
+                                <span class="font-mono text-xs px-2 py-1 rounded bg-nebula-violet/20 text-nebula-violet border border-nebula-violet/30">Confianza: ${(a.fix_confidence * 100).toFixed(0)}%</span>
+                            </div>
+                            <div class="space-y-2 font-mono text-xs">
+                                <div class="p-3 rounded bg-space-card border border-space-border"><span class="text-starlight-muted">Causa Raíz:</span><br><span class="text-starlight">${a.root_cause}</span></div>
+                                <div class="p-3 rounded bg-space-card border border-space-border"><span class="text-starlight-muted">Invariante Violada:</span><br><code class="text-nebula-cyan">${a.violated_invariant}</code></div>
+                                <div class="p-3 rounded bg-space-card border border-space-border"><span class="text-starlight-muted">Explicación Counterexample:</span><br><span class="text-starlight">${a.counterexample_explanation}</span></div>
+                                <div class="p-3 rounded bg-space-card border border-space-border"><span class="text-starlight-muted">Fix Sugerido:</span><br><code class="text-nebula-emerald">${a.suggested_fix}</code></div>
+                                <div class="flex flex-wrap gap-2"><span class="text-starlight-muted">Patrones:</span>${a.related_patterns.map(p => `<span class="px-2 py-0.5 rounded bg-nebula-violet/20 text-nebula-violet text-xs">${p}</span>`).join('')}</div>
+                                <div class="p-3 rounded bg-space-card border border-space-border"><span class="text-starlight-muted">Prevención:</span><br><span class="text-starlight">${a.prevention_advice}</span></div>
+                            </div>
+                        </div>
+                    `;
+                });
+                document.getElementById('root_cause_list').innerHTML = rcaHtml;
+            }
+
+            // Summary
+            document.getElementById('summary_card').classList.remove('hidden');
+            document.getElementById('summary_text').textContent = base.summary;
+
+            // Mermaid
+            document.getElementById('mermaid_card').classList.remove('hidden');
+            const spec = result.formal_spec;
+            let mermaidCode = '';
+            if (spec && spec.algorithm_type === 'HASH_TABLE') {
+                mermaidCode = `graph TD
+    A[Cliente Request] --> B[Hash Function]
+    B --> C{Bucket Index}
+    C --> D[Chaining: Linked List]
+    D --> E[Insert / Lookup / Delete]
+    E --> F{Load Factor > Threshold?}
+    F -->|Sí| G[Resize &amp; Rehash]
+    F -->|No| H[Return Result]
+    G --> C
+    style A fill:#06b6d4,color:#030712
+    style G fill:#f43f5e,color:#fff`;
+            } else if (spec && spec.algorithm_type === 'BST') {
+                mermaidCode = `graph TD
+    A[Cliente Request] --> B[Compare Key]
+    B --> C{Key &lt; Node?}
+    C -->|Sí| D[Go Left]
+    C -->|No| E{Key &gt; Node?}
+    E -->|Sí| F[Go Right]
+    E -->|No| G[Found / Insert Here]
+    D --> H{Left Child Exists?}
+    F --> I{Right Child Exists?}
+    H -->|Sí| B
+    H -->|No| J[Insert as Left Child]
+    I -->|Sí| B
+    I -->|No| K[Insert as Right Child]
+    style A fill:#8b5cf6,color:#fff
+    style G fill:#f43f5e,color:#fff`;
+            }
+            document.getElementById('mermaid_diagram').textContent = mermaidCode;
+            mermaid.init(undefined, document.getElementById('mermaid_diagram'));
+
+            // Scroll to results
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showError(message) {
+            document.getElementById('status_card').classList.remove('hidden');
+            document.getElementById('status_text').textContent = 'Error en Auditoría';
+            document.getElementById('status_badge').textContent = 'ERROR';
+            document.getElementById('status_badge').className = 'px-3 py-1 rounded-full font-mono text-xs bg-nebula-rose/20 text-nebula-rose border border-nebula-rose/30';
+        }
+
+        // Activity Animation
+        function animateActivityPhases(iterations) {
+            const phases = [
+                { id: 'gen-progress', delay: 0, duration: 800 },
+                { id: 'exec-progress', delay: 800, duration: 1000 },
+                { id: 'eval-progress', delay: 1800, duration: 600 }
+            ];
+
+            phases.forEach((phase, idx) => {
+                const el = document.getElementById(phase.id);
+                const node = document.querySelector(`[data-phase="${['generator','executor','evaluator'][idx]}"]`);
+                if (el && node) {
+                    setTimeout(() => {
+                        node.classList.add('running');
+                        animateProgress(el, 100, phase.duration);
+                        setTimeout(() => {
+                            node.classList.remove('running');
+                            node.classList.add('complete');
+                        }, phase.duration);
+                    }, phase.delay);
+                }
+            });
+
+            // Update iteration detail
+            const detailEl = document.getElementById('iteration-detail');
+            detailEl.innerHTML = `
+                <div class="text-nebula-cyan">▸ Generator: ${iterations} iteración(es) completadas</div>
+                <div class="text-nebula-violet">▸ Executor: Tests diferenciales ejecutados</div>
+                <div class="text-nebula-emerald">▸ Evaluator: Certificados validados</div>
+            `;
+        }
+
+        function animateProgress(el, target, duration) {
+            let start = 0;
+            const step = (timestamp) => {
+                if (!start) start = timestamp;
+                const progress = Math.min((timestamp - start) / duration, 1);
+                el.style.width = `${progress * target}%`;
+                if (progress < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        }
+
+        function simulateActivity() {
+            if (currentRoute !== 'activity') return;
+            renderActivityFlow();
+            activityInterval = setInterval(renderActivityFlow, 5000);
+        }
+
+        function renderActivityFlow() {
+            const svg = document.getElementById('activity-flow');
+            if (!svg) return;
+
+            const nodesGroup = document.getElementById('activity-nodes');
+            const connGroup = document.getElementById('activity-connections');
+            nodesGroup.innerHTML = '';
+            connGroup.innerHTML = '';
+
+            // Simulated activity data
+            const activities = [
+                { phase: 'generator', x: 100, y: 80, label: 'Hipótesis H1', type: 'deterministic', status: 'complete' },
+                { phase: 'generator', x: 220, y: 80, label: 'Hipótesis H2', type: 'llm', status: 'complete' },
+                { phase: 'generator', x: 340, y: 80, label: 'Hipótesis H3', type: 'llm', status: 'running' },
+                { phase: 'generator', x: 460, y: 80, label: 'Hipótesis H4', type: 'deterministic', status: 'pending' },
+                { phase: 'executor', x: 100, y: 190, label: 'Test H1', type: 'diff', status: 'complete' },
+                { phase: 'executor', x: 220, y: 190, label: 'Test H2', type: 'diff', status: 'complete' },
+                { phase: 'executor', x: 340, y: 190, label: 'Test H3', type: 'diff', status: 'running' },
+                { phase: 'executor', x: 460, y: 190, label: 'Test H4', type: 'diff', status: 'pending' },
+                { phase: 'evaluator', x: 100, y: 300, label: 'Cert H1', type: 'cert', status: 'complete' },
+                { phase: 'evaluator', x: 220, y: 300, label: 'Cert H2', type: 'cert', status: 'complete' },
+                { phase: 'evaluator', x: 340, y: 300, label: 'Cert H3', type: 'cert', status: 'running' },
+                { phase: 'evaluator', x: 460, y: 300, label: 'Cert H4', type: 'cert', status: 'pending' },
+            ];
+
+            const phaseY = { generator: 80, executor: 190, evaluator: 300 };
+            const colors = { generator: '#06b6d4', executor: '#8b5cf6', evaluator: '#34d399' };
+            const filters = { generator: 'url(#glow-cyan)', executor: 'url(#glow-violet)', evaluator: 'url(#glow-emerald)' };
+
+            activities.forEach((act, i) => {
+                const node = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                node.classList.add('activity-node-svg');
+                node.setAttribute('data-status', act.status);
+
+                const glow = act.status === 'running' ? filters[act.phase] : 'none';
+                const fill = act.status === 'complete' ? colors[act.phase] : (act.status === 'running' ? colors[act.phase] : '#1e293b');
+                const stroke = act.status !== 'pending' ? colors[act.phase] : '#334155';
+                const textColor = act.status !== 'pending' ? '#030712' : '#94a3b8';
+
+                node.innerHTML = `
+                    <rect x="${act.x - 60}" y="${act.y - 25}" width="120" height="50" rx="8"
+                          fill="${fill}" stroke="${stroke}" stroke-width="1.5" filter="${glow}"
+                          class="node-rect transition-all duration-300"/>
+                    <text x="${act.x}" y="${act.y - 2}" text-anchor="middle"
+                          font-family="Space Grotesk" font-size="11" font-weight="600" fill="${textColor}">${act.label}</text>
+                    <text x="${act.x}" y="${act.y + 14}" text-anchor="middle"
+                          font-family="JetBrains Mono" font-size="9" fill="${colors[act.phase]}">${act.type.toUpperCase()}</text>
+                    ${act.status === 'running' ? `<circle cx="${act.x}" cy="${act.y - 32}" r="6" fill="${colors[act.phase]}" class="pulse-ring"/>` : ''}
+                `;
+                nodesGroup.appendChild(node);
+
+                // Draw connections to next in same phase
+                const nextInPhase = activities.find((a, idx) => idx > i && a.phase === act.phase);
+                if (nextInPhase) {
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('x1', act.x + 60);
+                    line.setAttribute('y1', act.y);
+                    line.setAttribute('x2', nextInPhase.x - 60);
+                    line.setAttribute('y2', nextInPhase.y);
+                    line.setAttribute('stroke', colors[act.phase]);
+                    line.setAttribute('stroke-width', '1.5');
+                    line.setAttribute('stroke-dasharray', '4 4');
+                    line.setAttribute('opacity', '0.4');
+                    connGroup.appendChild(line);
+                }
+
+                // Draw vertical connections between phases
+                if (act.phase === 'generator') {
+                    const execNode = activities.find(a => a.phase === 'executor' && a.label.includes(act.label.split(' ')[1]));
+                    if (execNode) {
+                        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                        line.setAttribute('x1', act.x);
+                        line.setAttribute('y1', act.y + 25);
+                        line.setAttribute('x2', execNode.x);
+                        line.setAttribute('y2', execNode.y - 25);
+                        line.setAttribute('stroke', '#334155');
+                        line.setAttribute('stroke-width', '1');
+                        line.setAttribute('stroke-dasharray', '2 4');
+                        line.setAttribute('opacity', '0.3');
+                        connGroup.appendChild(line);
+                    }
+                }
+            });
+        }
+
+        function updateActivityFromLog(log) {
+            if (currentRoute === 'activity') {
+                const phase = log.details?.phase || 'unknown';
+                const status = log.details?.status || 'info';
+                document.getElementById('activity-phase').textContent = `Fase: ${phase} - ${status}`;
+            }
+        }
+
+        function refreshActivity() {
+            renderActivityFlow();
+            addLog('Sistema', 'Panel de actividad actualizado', 'info');
+        }
+
+        function checkOllama() {
+            const statusEl = document.getElementById('ollama-status');
+            statusEl.classList.remove('idle', 'running', 'error');
+            statusEl.classList.add('running');
+            fetch('/api/models').then(r => r.json()).then(data => {
+                if (data.ollama?.length) {
+                    statusEl.classList.remove('running');
+                    statusEl.classList.add('complete');
+                    addLog('Ollama', `Modelos disponibles: ${data.ollama.join(', ')}`, 'success');
+                } else {
+                    statusEl.classList.remove('running');
+                    statusEl.classList.add('error');
+                    addLog('Ollama', 'No se detectaron modelos locales', 'warning');
+                }
+            }).catch(() => {
+                statusEl.classList.remove('running');
+                statusEl.classList.add('error');
+                addLog('Ollama', 'Error de conexión', 'error');
+            });
+        }
+
+        function checkOmniRoute() {
+            const statusEl = document.getElementById('omniroute-status');
+            statusEl.classList.remove('idle', 'running', 'error');
+            statusEl.classList.add('running');
+            fetch('/api/models').then(r => r.json()).then(data => {
+                if (data.omniroute?.length) {
+                    statusEl.classList.remove('running');
+                    statusEl.classList.add('complete');
+                    addLog('OmniRoute', `Modelos cloud: ${data.omniroute.join(', ')}`, 'success');
+                } else {
+                    statusEl.classList.remove('running');
+                    statusEl.classList.add('error');
+                    addLog('OmniRoute', 'No disponible', 'warning');
+                }
+            }).catch(() => {
+                statusEl.classList.remove('running');
+                statusEl.classList.add('error');
+                addLog('OmniRoute', 'Error de conexión', 'error');
+            });
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') clearLogs();
+            if (e.ctrlKey && e.key === 'k') { e.preventDefault(); document.getElementById('theme-select').focus(); }
+        });
+    </script>
+</body>
+</html>

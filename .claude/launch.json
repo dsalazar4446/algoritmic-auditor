@@ -1,0 +1,52 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "gui-server",
+      "runtimeExecutable": "/Users/gondowan/Proyectos/equipo2_bitacora2/.venv/bin/python3",
+      "runtimeArgs": [
+        "-m",
+        "uvicorn", "gui.main:app", "--host", "127.0.0.1", "--port", "8000"
+      ],
+      "port": 8000
+    },
+    {
+      "name": "design-proposals",
+      "runtimeExecutable": "/Users/gondowan/Proyectos/equipo2_bitacora2/.venv/bin/python3",
+      "runtimeArgs": [
+        "-m",
+        "uvicorn",
+        "gui.design_preview:app",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8001"
+      ],
+      "port": 8001
+    },
+    {
+      "name": "strict-hybrid-check",
+      "runtimeExecutable": "/Users/gondowan/Proyectos/equipo2_bitacora2/.venv/bin/python3",
+      "runtimeArgs": ["-m", "uvicorn", "gui.design_preview:app", "--host", "127.0.0.1", "--port", "8003"],
+      "port": 8003
+    },
+    {
+      "name": "provider-model-check",
+      "runtimeExecutable": "/Users/gondowan/Proyectos/equipo2_bitacora2/.venv/bin/python3",
+      "runtimeArgs": ["-m", "uvicorn", "gui.design_preview:app", "--host", "127.0.0.1", "--port", "8004"],
+      "port": 8004
+    },
+    {
+      "name": "omniroute-three-cases",
+      "runtimeExecutable": "/Users/gondowan/Proyectos/equipo2_bitacora2/.venv/bin/python3",
+      "runtimeArgs": ["-m", "uvicorn", "gui.design_preview:app", "--host", "127.0.0.1", "--port", "8005"],
+      "port": 8005
+    },
+    {
+      "name": "tres-propuestas-html",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8012", "--bind", "127.0.0.1", "--directory", "gui/templates/designs"],
+      "port": 8012
+    }
+  ]
+}
