@@ -1,0 +1,45 @@
+[project]
+name = "auditor-algoritmico"
+version = "0.1.0"
+description = "Agente de Auditoría Algorítmica Híbrido IA-Mejorado con ciclo GEE"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2.7.0",
+    "pytest>=8.0.0",
+    "hypothesis>=6.100.0",
+    "matplotlib>=3.8.0",
+    "tabulate>=0.9.0",
+    "fastapi",
+    "uvicorn",
+    "jinja2",
+    "websockets",
+    "httpx",
+    "python-multipart",
+    "python-dotenv",
+    "pytest-asyncio",
+    "playwright>=1.40.0",
+]
+
+[project.scripts]
+ce = "audit_runner_enhanced:main"
+comandoestelar = "audit_runner_enhanced:main"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["agent*", "tests*", "gui*", "experiments*", "algorithms*", "mutants*"]
+
+[tool.setuptools]
+py-modules = ["audit_runner", "audit_runner_enhanced"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
