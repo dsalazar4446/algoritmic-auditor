@@ -6,6 +6,8 @@ Auditor algorítmico diseñado para detectar vulnerabilidades utilizando un cicl
 1. [Instalación](#-instalación)
 2. [Guía de la CLI](#-guía-de-la-cli)
 3. [Guía de Grafo (Graphify)](#-guía-de-grafo-graphify)
+4. [Interfaz Gráfica (GUI)](#-interfaz-gráfica-gui)
+
 
 ## 🚀 Instalación
 
@@ -36,6 +38,11 @@ Para una guía detallada sobre cómo ejecutar el auditor, sus parámetros de con
 
 Para aprender a utilizar Graphify para navegar la estructura del proyecto y realizar consultas semánticas, consulta:
 **[docs/graph_guide.md](docs/graph_guide.md)**
+
+## 🖥️ Interfaz Gráfica (GUI)
+
+Para instrucciones paso a paso sobre cómo levantar la interfaz web (FastAPI + HTMX) y usar el panel de supervisión, consulta:
+**[docs/gui_guide.md](docs/gui_guide.md)**
 
 ---
 *Desarrollado para auditoría algorítmica robusta.*
